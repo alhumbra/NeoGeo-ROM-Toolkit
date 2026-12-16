@@ -1,0 +1,90 @@
+name: NRT manual verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  QT_QPA_PLATFORM: offscreen
+
+jobs:
+  verify:
+    name: Verify / ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: Windows x64
+            runner: windows-2025
+            arch: X64
+            shell: msys2 {0}
+          - target: Linux x64
+            runner: ubuntu-24.04
+            arch: X64
+            shell: bash
+          - target: Linux ARM64
+            runner: ubuntu-24.04-arm
+            arch: ARM64
+            shell: bash
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install MINGW64 dependencies
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          cache: false
+          install: >-
+            mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja mingw-w64-x86_64-qt6-base
+            mingw-w64-x86_64-zlib mingw-w64-x86_64-minizip
+
+      - name: Install Ubuntu dependencies
+        if: runner.os == 'Linux'
+        shell: ${{ matrix.shell }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ cmake ninja-build qt6-base-dev qt6-qpa-plugins libminizip-dev zlib1g-dev
+
+      - name: Check runner and record versions
+        shell: ${{ matrix.shell }}
+        run: |
+          set -eo pipefail
+          echo "SHA=$GITHUB_SHA OS=$RUNNER_OS ARCH=$RUNNER_ARCH"
+          test "$RUNNER_ARCH" = "${{ matrix.arch }}"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            test "$MSYSTEM" = MINGW64
+            pacman -Q | grep '^mingw-w64-x86_64-'
+          else
+            dpkg-query -W g++ cmake ninja-build qt6-base-dev qt6-qpa-plugins libminizip-dev zlib1g-dev
+          fi
+          g++ -dumpmachine
+          g++ --version
+          cmake --version
+          ninja --version
+
+      - name: Configure Release
+        shell: ${{ matrix.shell }}
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++
+
+      - name: Build
+        shell: ${{ matrix.shell }}
+        run: cmake --build build --parallel 2
+
+      - name: Run synthetic tests and offscreen interface smoke test
+        shell: ${{ matrix.shell }}
+        run: |
+          set -eo pipefail
+          ctest --test-dir build -N | tee build/test-list.txt
+          for name in roundtrip interface; do
+            grep -Eq "Test +#[0-9]+: +${name}[[:space:]]*$" build/test-list.txt
+          done
+          ctest --test-dir build --no-tests=error --output-on-failure --timeout 600

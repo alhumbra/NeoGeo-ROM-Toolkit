@@ -1,0 +1,14 @@
+<RCC><qresource prefix="/about"><file>egg.png</file></qresource><qresource prefix="/bswap">
+<file alias="ROM_LOAD16_BYTE.txt">settings/ROM_LOAD16_BYTE.txt</file>
+<file alias="ROM_LOAD16_SWAP.txt">settings/ROM_LOAD16_SWAP.txt</file>
+<file alias="ROM_LOAD16_WORD.txt">settings/ROM_LOAD16_WORD.txt</file>
+<file alias="ROM_LOAD16_WORD_SWAP.txt">settings/ROM_LOAD16_WORD_SWAP.txt</file>
+<file alias="ROM_LOAD32_BYTE.txt">settings/ROM_LOAD32_BYTE.txt</file>
+<file alias="ROM_LOAD32_DWORD.txt">settings/ROM_LOAD32_DWORD.txt</file>
+<file alias="ROM_LOAD32_WORD.txt">settings/ROM_LOAD32_WORD.txt</file>
+<file alias="ROM_LOAD32_WORD_SWAP.txt">settings/ROM_LOAD32_WORD_SWAP.txt</file>
+<file alias="ROM_LOAD64_WORD.txt">settings/ROM_LOAD64_WORD.txt</file>
+<file alias="ROM_LOAD64_WORD_SWAP.txt">settings/ROM_LOAD64_WORD_SWAP.txt</file>
+<file alias="oddeven.txt">settings/oddeven.txt</file>
+<file alias="ROM_LOAD64_BYTE.txt">settings/ROM_LOAD64_BYTE.txt</file>
+</qresource></RCC>

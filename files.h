@@ -1,0 +1,131 @@
+// NRT 0.7.2 Alpha, 2026-12-16. Added or adapted for the Qt GUI. See NOTICE.txt.
+#pragma once
+#include "convert.h"
+#include <minizip/unzip.h>
+struct Item {
+  QString name;
+  B data;
+  QString crc32, sha1;
+  QJsonObject match;
+};
+using Items = QList<Item>;
+Items scan(QStringList paths, QJsonArray rows) {
+  Items out;
+  qint64 left = 512 * MB;
+  auto add = [&](QString name, B bytes) {
+    need(!bytes.isEmpty() && bytes.size() <= left && out.size() < 1024);
+    left -= bytes.size();
+    Item x{name, bytes, crc(bytes), sha(bytes), {}};
+    for (auto value : rows) {
+      auto r = value.toObject();
+      if (r["size"].toInt() == bytes.size() && r["crc"].toString() == x.crc32 &&
+          (r["sha"].toString() == x.sha1 ||
+           (r["sha"].toString().isEmpty() && r["wk"].toBool()))) {
+        x.match = r;
+        break;
+      }
+    }
+    out << x;
+  };
+  for (QString path : paths) {
+    if (path.endsWith(".zip", Qt::CaseInsensitive)) {
+      // minizip's Windows API uses narrow paths. Read via Qt callbacks.
+      QFile f(path);
+      need(f.open(QIODevice::ReadOnly));
+      zlib_filefunc64_def io = {};
+      io.opaque = &f;
+      io.zopen64_file = [](voidpf o, const void *, int) -> voidpf { return o; };
+      io.zread_file = [](voidpf o, voidpf, void *p, uLong n) -> uLong {
+        return qMax<qint64>(0, static_cast<QFile *>(o)->read((char *)p, n));
+      };
+      io.ztell64_file = [](voidpf o, voidpf) -> ZPOS64_T {
+        return static_cast<QFile *>(o)->pos();
+      };
+      io.zseek64_file = [](voidpf o, voidpf, ZPOS64_T n, int mode) -> long {
+        auto f = static_cast<QFile *>(o);
+        return f->seek((mode == ZLIB_FILEFUNC_SEEK_END   ? f->size()
+                        : mode == ZLIB_FILEFUNC_SEEK_CUR ? f->pos()
+                                                         : 0) +
+                       qint64(n))
+                   ? 0
+                   : -1;
+      };
+      io.zclose_file = [](voidpf, voidpf) { return 0; };
+      io.zerror_file = [](voidpf o, voidpf) {
+        return int(static_cast<QFile *>(o)->error());
+      };
+      auto z = unzOpen2_64("archive", &io);
+      need(z);
+      auto done = qScopeGuard([&] { unzClose(z); });
+      int state = unzGoToFirstFile(z);
+      while (state == UNZ_OK) {
+        unz_file_info64 info{};
+        char name[4096] = {};
+        need(unzGetCurrentFileInfo64(z, &info, name, sizeof name, nullptr, 0,
+                                     nullptr, 0) == UNZ_OK &&
+             info.size_filename < sizeof name);
+        if (info.uncompressed_size) {
+          need(info.uncompressed_size <= 128 * MB &&
+               info.uncompressed_size <= quint64(left) &&
+               unzOpenCurrentFile(z) == UNZ_OK);
+          B bytes(info.uncompressed_size, 0);
+          int pos = 0;
+          while (pos < bytes.size()) {
+            int n =
+                unzReadCurrentFile(z, bytes.data() + pos, bytes.size() - pos);
+            need(n > 0);
+            pos += n;
+          }
+          need(unzCloseCurrentFile(z) == UNZ_OK);
+          add(QFileInfo(QString::fromUtf8(name)).fileName(), bytes);
+        }
+        state = unzGoToNextFile(z);
+      }
+      need(state == UNZ_END_OF_LIST_OF_FILE);
+    } else {
+      QFile f(path);
+      need(f.open(QIODevice::ReadOnly) && f.size() <= 128 * MB &&
+           f.size() <= left);
+      auto b = f.read(128 * MB);
+      need(b.size() == f.size());
+      add(QFileInfo(path).fileName(), b);
+    }
+  }
+  need(!out.empty());
+  return out;
+}
+QDir freshDirectory(QString root, QString prefix = "NRT") {
+  QDir parent(root);
+  auto name = prefix + "-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
+  need(parent.mkdir(name));
+  return QDir(parent.absoluteFilePath(name));
+}
+QString saveParts(QString root, const Parts &parts, QStringList names = {},
+                  QString prefix = "NRT") {
+  need(!parts.empty());
+  need(names.empty() || names.size() == parts.size());
+  need(prefix == "NRT" || prefix == "svcpcb" || prefix == "svcpcba" ||
+       prefix == "ms5pcb");
+  auto d = freshDirectory(root, prefix);
+  QStringList created;
+  auto cleanup = qScopeGuard([&] {
+    for (auto path : created)
+      QFile::remove(path);
+    QDir().rmdir(d.absolutePath());
+  });
+  int i = 0;
+  for (auto &b : parts) {
+    ++i;
+    auto name = names.empty() ? QString("part-%1.bin").arg(i, 2, 10, QChar('0'))
+                              : names.at(i - 1);
+    need(QRegularExpression("^[A-Za-z0-9_-]+[.][A-Za-z0-9]+$")
+             .match(name)
+             .hasMatch());
+    QFile f(d.filePath(name));
+    need(f.open(QIODevice::WriteOnly | QIODevice::NewOnly));
+    created << f.fileName();
+    need(f.write(b) == b.size() && f.flush());
+  }
+  cleanup.dismiss();
+  return d.path();
+}

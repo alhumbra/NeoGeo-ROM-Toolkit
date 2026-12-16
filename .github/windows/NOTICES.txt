@@ -1,0 +1,30 @@
+NRT Windows x64 Alpha - runtime notices
+
+NRT is GPL-2.0-only. See COPYING and NOTICE.txt. The latter describes
+the source distribution. This Windows bundle also contains third-party
+DLLs. See lock.json for file hashes, package versions and source names.
+All original copyright notices and licenses remain applicable.
+
+Qt 6.12.0 (Core, Gui, Widgets, Concurrent and the Windows, offscreen
+and Modern Windows Style plugins): GPL-2.0-only option for Qt code.
+See licenses/qt6-base and licenses/qt-notices for third-party material.
+The Qt source package includes MSYS2 patches and build instructions.
+Portions of this software are copyright © 2026 The FreeType Project
+(https://freetype.org). All rights reserved.
+
+GLib, GNU libiconv, GNU gettext libintl and Graphite2: see their
+licenses in glib2, libiconv, gettext-runtime/intl and graphite2 under
+licenses. The LGPL 2.1 text is in licenses/glib2/COPYING.
+These shared libraries may be replaced with interface-compatible
+modified versions. Modification for personal use and reverse engineering
+for debugging such changes are permitted. No warranty is provided.
+ICU 78.3: licenses/icu/LICENSE includes third-party notices.
+GCC runtime: see libgcc and libstdc++ under licenses for the exception.
+
+The accompanying NRT-source.zip and dependency-sources.zip contain
+the application source and MSYS2 source packages, including PKGBUILDs.
+For a DLL, look up its package in lock.json under dlls, then its archive
+under sources. Extract the .src.tar.zst and inspect PKGBUILD and patches.
+Build MSYS2 packages in a clean MINGW64 environment using makepkg-mingw.
+For this candidate use Python 3.12 with zstandard 0.26.0, Ninja and CMake.
+From a Git checkout run the two commands in .github/workflows/windows-audit.yml.

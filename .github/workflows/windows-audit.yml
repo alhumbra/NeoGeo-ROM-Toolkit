@@ -1,0 +1,28 @@
+name: Windows x64 alpha package check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Install build tools
+        run: python -m pip install zstandard==0.26.0 ninja==1.11.1.1 cmake==3.29.2
+      - name: Verify locked archives, build and test
+        run: python .github/windows/prepare.py "$env:RUNNER_TEMP/nrt"
+      - name: Collect notices and sources, package and test extracted ZIP
+        run: python .github/windows/package.py "$env:RUNNER_TEMP/nrt"
+      - name: Record checksums only
+        run: Get-Content "$env:RUNNER_TEMP/nrt/candidate/SHA256SUMS.txt"
