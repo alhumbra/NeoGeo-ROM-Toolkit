@@ -1,55 +1,7 @@
 // NRT 0.7.2 Alpha, 2026-12-16. Added or adapted for the Qt GUI. See NOTICE.txt.
 #pragma once
-#include "binarytools.h"
-struct SwapPreset {
-  int width;
-  QString kind;
-  int lanes;
-  QString name() const {
-    return "ROM_LOAD" + QString::number(width) + "_" + kind;
-  }
-  B setting() const {
-    QFile file(":/bswap/" + name() + ".txt");
-    if (!file.open(QIODevice::ReadOnly))
-      return {};
-    return file.readAll();
-  }
-};
-inline const QList<SwapPreset> presets = {
-    {16, "BYTE", 2},     {16, "WORD", 1}, {16, "WORD_SWAP", 1},
-    {32, "BYTE", 4},     {32, "WORD", 2}, {32, "WORD_SWAP", 2},
-    {32, "DWORD", 1},    {64, "BYTE", 8}, {64, "WORD", 4},
-    {64, "WORD_SWAP", 4}};
-inline Parts checkedSwap(Parts input, int index, bool combine, bool reverse,
-                         int block) {
-  B setting;
-  if (index == presets.size()) {
-    need(input.size() >= 2);
-    setting = input.takeLast();
-    reverse = false;
-  } else {
-    need(index >= 0 && index < presets.size());
-    auto p = presets[index];
-    setting = p.setting();
-    block = 1;
-    need(!setting.isEmpty() && input.size() == (combine ? p.lanes : 1));
-    for (auto &b : input)
-      need(b.size() == input.first().size() &&
-           b.size() % (p.width / 8 / (combine ? p.lanes : 1)) == 0);
-  }
-  auto transform = [&](Parts data, bool merge) {
-    if (reverse && merge)
-      std::reverse(data.begin(), data.end());
-    data << setting;
-    auto out = route(data, block, merge);
-    if (reverse && !merge)
-      std::reverse(out.begin(), out.end());
-    return out;
-  };
-  auto out = transform(input, combine);
-  need(transform(out, !combine) == input);
-  return out;
-}
+#include <QtWidgets>
+#include "core/Swap.h"
 struct SwapMenu : QWidget {
   QButtonGroup choice;
   QPushButton split, join;
@@ -103,11 +55,11 @@ struct SwapMenu : QWidget {
     layout->addWidget(&reverse);
   }
   void translate() {
-    split.setText(tr4("Split|分割|拆分|分割"));
-    join.setText(tr4("Join|結合|合并|合併"));
-    custom.setText(tr4("External TXT|外部TXTを使用|外部TXT|外部TXT"));
+    split.setText(tr4(msg::kSplit));
+    join.setText(tr4(msg::kJoin));
+    custom.setText(tr4(msg::kExternalTXT));
     reverse.setText(
-        tr4("Reverse file order|ファイル順を反転|反转文件顺序|反轉檔案順序"));
+        tr4(msg::kReverseFileOrder));
   }
   bool updateInfo(const Items &in, QLabel &detected, QLabel &note) {
     bool merge = join.isChecked();
@@ -125,21 +77,17 @@ struct SwapMenu : QWidget {
     int count = merge ? p.lanes : 1, outputs = merge ? 1 : p.lanes;
     detected.setText(p.name());
     QString info =
-        tr4("Input %1 / %2   →   %3 output(s)|選択 %1 / 必要 %2 本   →   出力 "
-            "%3 本|输入 %1 / %2 → 输出 %3|輸入 %1 / %2 → 輸出 %3")
+        tr4(msg::kInput123OutputS)
             .arg(in.size())
             .arg(count)
             .arg(outputs);
     if (p.lanes == 1 && !p.kind.contains("SWAP"))
-      info += "\n" + tr4("Unchanged byte "
-                         "order|並び替えなし（等倍コピー）|原样复制|原樣複製");
+      info += "\n" + tr4(msg::kUnchangedByteOrder);
     else if (p.kind.contains("SWAP"))
       info += "\n" +
-              tr4("Swap each byte "
-                  "pair|2バイト単位で順序を交換|按双字节交换|按雙位元組交換");
+              tr4(msg::kSwapEachBytePair);
     else
-      info += "\n" + tr4("Interleave unit %1 B|交互配置の単位 %1 "
-                         "バイト|交错单位 %1 B|交錯單位 %1 B")
+      info += "\n" + tr4(msg::kInterleaveUnit1B)
                          .arg(p.width / 8 / p.lanes);
     bool ok = in.size() == count;
     if (ok) {
@@ -148,11 +96,9 @@ struct SwapMenu : QWidget {
             f.data.size() % (p.width / 8 / count))
           ok = false;
       info += "\n" +
-              (ok ? tr4("Each output |出力1本あたり |每个输出 |每個輸出 ") +
+              (ok ? tr4(msg::kEachOutput) +
                         capacityText(int(in[0].data.size() * count / outputs))
-                  : tr4("Check sizes and "
-                        "alignment|同じ容量で処理単位の倍数にしてください。|"
-                        "请检查大小和对齐|請檢查大小和對齊"));
+                  : tr4(msg::kCheckSizesAndAlignment));
     }
     note.setText(info);
     return ok;

@@ -1,3 +1,5 @@
+// NRT • structural refactor, 2026-12-20. See NOTICE.txt.
+#include "Tests.h"
 // NRT 0.7.4, 2026-12-20. Input validation and output safety review.
 // NRT 0.7.2 Alpha, 2026-12-16. Added or adapted for the Qt GUI. See NOTICE.txt.
 #include "svc.h"

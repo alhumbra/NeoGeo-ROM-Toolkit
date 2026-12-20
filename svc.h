@@ -29,7 +29,7 @@ struct BoardPlan {
            missing.isEmpty();
   }
 };
-BoardPlan planBoard(const Items &items, const QJsonArray &records,
+inline BoardPlan planBoard(const Items &items, const QJsonArray &records,
                     bool alternate, bool archive = false, bool metal = false,
                     bool reverse = false, QString source = {},
                     QString dest = {}, bool kawaks = false) {
@@ -131,7 +131,7 @@ struct BoardResult {
   QStringList report;
   int matched = 0;
 };
-BoardResult writeBoard(const BoardPlan &plan, const QJsonArray &records,
+inline BoardResult writeBoard(const BoardPlan &plan, const QJsonArray &records,
                        const QString &root) {
   need(plan.ready());
   Parts out;

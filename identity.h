@@ -20,7 +20,7 @@ inline QString gameId(int id) {
 }
 inline Identity describe(const Item &x, const QJsonObject &db) {
   Identity d;
-  d.match = tr4("Unknown|未登録|未注册|未登錄");
+  d.match = tr4(msg::kUnknown);
   auto rec = x.match;
   static const QRegularExpression rx("^([0-9]{3})[-_.]([pcvms])([0-9]*)",
                                      QRegularExpression::CaseInsensitiveOption);
@@ -65,10 +65,10 @@ inline Identity describe(const Item &x, const QJsonObject &db) {
     d.chip = slot.hasMatch() ? slot.captured(2).toUpper() + slot.captured(3)
                              : rec["t"].toString();
     d.quality = rec["sha"].toString().isEmpty() ? 2 : 3;
-    d.match = d.quality == 3 ? tr4("Match|一致|一致|一致")
-                             : tr4("CRC only|CRCのみ|仅CRC|僅CRC");
-    d.state = rec["op"].toInt() == 1 ? tr4("Encrypted|暗号化済|已加密|已加密")
-                                     : tr4("Plain|平文|明文|明文");
+    d.match = d.quality == 3 ? tr4(msg::kMatch2)
+                             : tr4(msg::kCRCOnly);
+    d.state = rec["op"].toInt() == 1 ? tr4(msg::kEncrypted)
+                                     : tr4(msg::kPlain);
     sources.removeDuplicates();
     names.removeDuplicates();
     d.canonical = names.join("\n");
@@ -77,18 +77,18 @@ inline Identity describe(const Item &x, const QJsonObject &db) {
     if (guess.hasMatch() && !game.isEmpty()) {
       d.chip = guess.captured(2).toUpper() + guess.captured(3);
       d.set = game + " ?";
-      d.match = tr4("Inferred|推定|推测|推測");
+      d.match = tr4(msg::kInferred);
       d.quality = 1;
       auto lower = x.name.toLower();
       if (lower.contains("_decrypted"))
-        d.state = tr4("Plain ?|復号済？|已解密？|已解密？");
+        d.state = tr4(msg::kPlain2);
       if (lower.contains("_encrypted"))
-        d.state = tr4("Encrypted ?|暗号化済？|已加密？|已加密？");
+        d.state = tr4(msg::kEncrypted2);
     }
     if (sameName) {
       d.quality = -1;
-      d.match = sameSize ? tr4("Hash differs|ハッシュ相違|哈希不符|雜湊不符")
-                         : tr4("Size differs|容量相違|大小不符|大小不符");
+      d.match = sameSize ? tr4(msg::kHashDiffers)
+                         : tr4(msg::kSizeDiffers);
     }
   }
   return d;

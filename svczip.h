@@ -8,7 +8,7 @@
 // The PCB set instead loads a flat 32 MiB file. Only the first 8 MiB are
 // available from svc. The optional compatibility image is NOT a PCB dump.
 // Solve for four bytes in the unused tail, leaving the program unchanged.
-B svcCompatP(const B &p1, const B &p2) {
+inline B svcCompatP(const B &p1, const B &p2) {
   need(p1.size() == 4 * MB && p2.size() == 4 * MB);
   B p = join({p1, p2}, 2);
   p.append(B(24 * MB, 0));
@@ -44,7 +44,7 @@ B svcCompatP(const B &p1, const B &p2) {
   qToLittleEndian(value, p.data() + p.size() - 4);
   return p;
 }
-QString boardZip(const QString &root, const QString &target,
+inline QString boardZip(const QString &root, const QString &target,
                  const QStringList &names, const Parts &parts) {
   need((target == "svcpcb" || target == "svcpcba" || target == "ms5pcb" ||
         target == "mslug5" || target == "svc") &&
@@ -71,13 +71,7 @@ QString boardZip(const QString &root, const QString &target,
     return static_cast<QFile *>(o)->pos();
   };
   io.zseek64_file = [](voidpf o, voidpf, ZPOS64_T n, int mode) -> long {
-    auto f = static_cast<QFile *>(o);
-    return f->seek((mode == ZLIB_FILEFUNC_SEEK_END   ? f->size()
-                    : mode == ZLIB_FILEFUNC_SEEK_CUR ? f->pos()
-                                                     : 0) +
-                   qint64(n))
-               ? 0
-               : -1;
+    return seekArchive(*static_cast<QFile *>(o), n, mode) ? 0 : -1;
   };
   io.zclose_file = [](voidpf, voidpf) { return 0; };
   io.zerror_file = [](voidpf o, voidpf) {

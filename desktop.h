@@ -1,6 +1,7 @@
 // NRT 0.7.4, 2026-12-20. Input validation and output safety review.
 // NRT 0.7.4 Alpha, 2026-12-16. Added or adapted for the Qt GUI. See NOTICE.txt.
 #pragma once
+#include <QtWidgets>
 #include "identity.h"
 inline QString creditsHtml() {
   auto link = [](QString url, QString label) {
@@ -10,9 +11,7 @@ inline QString creditsHtml() {
       "<img src=\"qrc:/credits/nrt.png\" width=\"106\" height=\"74\" "
       "style=\"float:right\"><h2>NeoGeo ROM Toolkit &nbsp; 0.7.4 Alpha</h2>";
   html += "<h3>" +
-          tr4("Original encryption and decryption "
-              "engine|暗号化・復号エンジン原作者|加解密引擎原作者|"
-              "加解密引擎原作者") +
+          tr4(msg::kOriginalEncryptionAndDecryptionEngine) +
           "</h3>";
   html += "<p><b>Neo-CMC v3.3 &nbsp; — &nbsp; ScrapA (scrap_a)</b><br>" +
           link("http://blog.livedoor.jp/scrap_a/archives/37910430.html",
@@ -20,20 +19,17 @@ inline QString creditsHtml() {
           " &nbsp; " + link("https://github.com/scrap-a", "GitHub • scrap-a") +
           "</p>";
   html += "<h3>" +
-          tr4("NRT interface and extensions|NRTのGUI・拡張機能|NRT "
-              "界面与扩展|NRT 介面與擴充") +
+          tr4(msg::kNRTInterfaceAndExtensions) +
           "</h3><p>alhumbra &nbsp; " +
           link("https://milkchoco.info/", "milkchoco.info") + "</p>";
   html +=
-      "<h3>" + tr4("Acknowledgements|謝辞・参考資料|致谢与参考|致謝與參考") +
+      "<h3>" + tr4(msg::kAcknowledgements) +
       "</h3><p><a href='nrt:gift'><b>しげるさん (Shigeshigeru)</b></a><br>" +
       link("https://github.com/Shigeshigeru/Neo_cmc_xordata.py",
-           tr4("ACANEOGEO M1 fix|アケアカネオジオ M1修正|ACANEOGEO "
-               "M1修复|ACANEOGEO M1修復")) +
+           tr4(msg::kACANEOGEOM1Fix)) +
       " · " +
       link("https://github.com/Shigeshigeru/MAKE-CROM-MVS-to-JAMMA",
-           tr4("MVS / JAMMA layout|MVS・JAMMA変換資料|MVS / JAMMA 转换|MVS / "
-               "JAMMA 轉換")) +
+           tr4(msg::kMVSJAMMALayout)) +
       " · " +
       link("https://note.com/shigeshigeru/n/n6fa35443b5df", "M1 (note)") +
       " · " +
@@ -85,7 +81,7 @@ inline void buildCredits(QTabWidget &pages) {
       "#159e8b", pages.palette().color(QPalette::Window).lightness() < 128
                      ? "#68e0c6"
                      : "#09695f"));
-  pages.addTab(view, tr4("Credits|クレジット|制作人员|製作人員"));
+  pages.addTab(view, tr4(msg::kCredits));
   for (QString name : QStringList{"engine/README.txt", "COPYING", "BSD.txt"}) {
     QFile f(":/credits/" + name);
     auto text = new QPlainTextEdit;
@@ -100,7 +96,7 @@ inline void buildCredits(QTabWidget &pages) {
 inline void showCredits(QWidget *parent) {
   QDialog dlg(parent);
   dlg.setPalette(parent->palette());
-  dlg.setWindowTitle(tr4("About NRT|NRTについて|关于 NRT|關於 NRT"));
+  dlg.setWindowTitle(tr4(msg::kAboutNRT));
   auto layout = new QVBoxLayout(&dlg);
   QTabWidget pages;
   buildCredits(pages);
@@ -111,7 +107,7 @@ inline void showCredits(QWidget *parent) {
 inline void fileDetails(QWidget *parent, const Item &x, const QJsonObject &db) {
   QDialog dlg(parent);
   dlg.setPalette(parent->palette());
-  dlg.setWindowTitle(tr4("File details|ファイル詳細|文件详情|檔案詳細資料"));
+  dlg.setWindowTitle(tr4(msg::kFileDetails));
   auto form = new QFormLayout(&dlg);
   auto row = [&](QString name, QString value, bool copy = false) {
     auto line = new QLineEdit(value);
@@ -120,23 +116,23 @@ inline void fileDetails(QWidget *parent, const Item &x, const QJsonObject &db) {
     auto box = new QHBoxLayout;
     box->addWidget(line);
     if (copy) {
-      auto button = new QPushButton(tr4("Copy|コピー|复制|複製"));
+      auto button = new QPushButton(tr4(msg::kCopy));
       QObject::connect(button, &QPushButton::clicked,
                        [value] { QApplication::clipboard()->setText(value); });
       box->addWidget(button);
     }
     form->addRow(name, box);
   };
-  row(tr4("File|ファイル|文件|檔案"), x.name);
+  row(tr4(msg::kFile), x.name);
   row("Bytes", QString::number(x.data.size()));
   auto d = describe(x, db);
-  row(tr4("Title|タイトル|游戏|遊戲"), d.title.isEmpty() ? "—" : d.title);
-  row(tr4("Identification|照合結果|识别|識別"),
+  row(tr4(msg::kTitle), d.title.isEmpty() ? "—" : d.title);
+  row(tr4(msg::kIdentification),
       d.match + "   " + d.chip + "   " + d.state);
   row("CMC", d.method.isEmpty() ? "—" : d.method);
   for (auto name : d.canonical.split('\n', Qt::SkipEmptyParts))
     row("Set / ROM", name, true);
-  row(tr4("Database|登録情報|数据库|資料庫"),
+  row(tr4(msg::kDatabase),
       d.sources.isEmpty() ? "—" : d.sources);
   row("CRC32", x.crc32, true);
   row("SHA-1", x.sha1, true);

@@ -2,6 +2,7 @@
 // NRT 0.7.2 Alpha, 2026-12-16. Added or adapted for the Qt GUI. See NOTICE.txt.
 #pragma once
 #include "convert.h"
+#include "core/FileIO.h"
 #include <minizip/unzip.h>
 inline bool safeLeaf(const QString &name) {
   static const QRegularExpression pattern(
@@ -18,7 +19,7 @@ struct Item {
   QJsonObject match;
 };
 using Items = QList<Item>;
-Items scan(QStringList paths, QJsonArray rows, qint64 left = 512 * MB,
+inline Items scan(QStringList paths, QJsonArray rows, qint64 left = 512 * MB,
            int remainingFiles = 1024) {
   need(left > 0 && left <= 512 * MB && remainingFiles > 0 && remainingFiles <= 1024 &&
        paths.size() <= remainingFiles);
@@ -59,12 +60,7 @@ Items scan(QStringList paths, QJsonArray rows, qint64 left = 512 * MB,
         return static_cast<QFile *>(o)->pos();
       };
       io.zseek64_file = [](voidpf o, voidpf, ZPOS64_T n, int mode) -> long {
-        auto f = static_cast<QFile *>(o);
-        qint64 base = mode == ZLIB_FILEFUNC_SEEK_END ? f->size()
-                      : mode == ZLIB_FILEFUNC_SEEK_CUR ? f->pos() : 0;
-        if (base < 0 || n > quint64(std::numeric_limits<qint64>::max() - base))
-          return -1;
-        return f->seek(base + qint64(n)) ? 0 : -1;
+        return seekArchive(*static_cast<QFile *>(o), n, mode) ? 0 : -1;
       };
       io.zclose_file = [](voidpf, voidpf) { return 0; };
       io.zerror_file = [](voidpf o, voidpf) {
@@ -117,14 +113,14 @@ Items scan(QStringList paths, QJsonArray rows, qint64 left = 512 * MB,
   need(!out.empty());
   return out;
 }
-QDir freshDirectory(QString root, QString prefix = "NRT") {
+inline QDir freshDirectory(QString root, QString prefix = "NRT") {
   need(!root.isEmpty() && QDir(root).exists());
   QDir parent(root);
   auto name = prefix + "-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
   need(parent.mkdir(name));
   return QDir(parent.absoluteFilePath(name));
 }
-QString saveParts(QString root, const Parts &parts, QStringList names = {},
+inline QString saveParts(QString root, const Parts &parts, QStringList names = {},
                   QString prefix = "NRT") {
   need(!parts.empty());
   need(names.empty() || names.size() == parts.size());
@@ -143,10 +139,9 @@ QString saveParts(QString root, const Parts &parts, QStringList names = {},
     auto name = names.empty() ? QString("part-%1.bin").arg(i, 2, 10, QChar('0'))
                               : names.at(i - 1);
     need(safeLeaf(name));
-    QFile f(d.filePath(name));
-    need(f.open(QIODevice::WriteOnly | QIODevice::NewOnly));
-    created << f.fileName();
-    need(f.write(b) == b.size() && f.flush());
+    const auto path = d.filePath(name);
+    need(writeNewFile(path, b));
+    created << path;
   }
   cleanup.dismiss();
   return d.path();

@@ -1,6 +1,6 @@
 // NRT 0.7.2 Alpha, 2026-12-16. Added or adapted for the Qt GUI. See NOTICE.txt.
 // C++ counterpart to BSwap.c, settings are supplied as the last selected file.
-Parts route(Parts in, int block, bool combine) {
+inline Parts route(Parts in, int block, bool combine) {
   need(in.size() >= 2 && in.last().size() <= 65536 && block >= 0);
   auto tokens = in.takeLast().simplified().split(' ');
   auto number = [](const B &word) {

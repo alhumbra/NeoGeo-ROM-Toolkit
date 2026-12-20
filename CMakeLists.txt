@@ -13,7 +13,15 @@ else()
 target_compile_options(engine PRIVATE -fno-strict-aliasing)
 endif()
 set(CMAKE_AUTORCC ON)
-add_executable(NRT WIN32 main.cpp credits.qrc presets.qrc)
+add_library(nrt_core STATIC core/Recipes.cpp core/Conversion.cpp core/Tools.cpp)
+target_include_directories(nrt_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(nrt_core PUBLIC engine ZLIB::ZLIB ${MINI})
+
+add_executable(NRT WIN32 main.cpp credits.qrc presets.qrc
+  gui/Layout.cpp gui/Appearance.cpp gui/Events.cpp gui/State.cpp
+  gui/Inputs.cpp gui/Execute.cpp cli/Commands.cpp
+  tests/RoundTrip.cpp tests/Smoke.cpp)
+target_precompile_headers(NRT PRIVATE <QtWidgets> <QtConcurrent>)
 if(WIN32)
   enable_language(RC)
   target_sources(NRT PRIVATE nrt.rc)
@@ -21,7 +29,7 @@ if(WIN32)
 else()
   install(FILES nrt.png DESTINATION share/pixmaps RENAME nrt.png)
 endif()
-target_link_libraries(NRT engine Qt6::Widgets Qt6::Concurrent ZLIB::ZLIB ${MINI})
+target_link_libraries(NRT PRIVATE nrt_core Qt6::Widgets Qt6::Concurrent)
 enable_testing()
 add_test(NAME roundtrip COMMAND NRT --test)
 
@@ -29,3 +37,7 @@ configure_file(recipes.json recipes.json COPYONLY)
 
 add_test(NAME interface COMMAND NRT --smoke)
 set_tests_properties(interface PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+add_executable(nrt_core_checks tests/CoreChecks.cpp)
+target_link_libraries(nrt_core_checks PRIVATE nrt_core)
+add_test(NAME core_checks COMMAND nrt_core_checks)

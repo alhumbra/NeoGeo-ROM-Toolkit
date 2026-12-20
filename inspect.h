@@ -49,8 +49,8 @@ inline RangeReport inspectBytes(const B &a, const B &b, int minimum) {
 }
 inline QString inspectTitle(int op) {
   return op == 36
-             ? tr4("Binary comparison|バイナリ比較|二进制比较|二進位比較")
-             : tr4("Find padding|ダミー領域検出|填充区域检测|填充區域偵測");
+             ? tr4(msg::kBinaryComparison)
+             : tr4(msg::kFindPadding);
 }
 inline void showReport(QWidget &w, const Items &files, const RangeReport &r,
                        int minimum) {
@@ -64,17 +64,15 @@ inline void showReport(QWidget &w, const Items &files, const RangeReport &r,
                 .arg(i ? "B" : "A", files[i].name)
                 .arg(files[i].data.size());
   info << (minimum
-               ? tr4("Candidates ≥ %1 B|候補 ≥ %1 B|候选 ≥ %1 B|候選 ≥ %1 B")
+               ? tr4(msg::kCandidates1B)
                      .arg(minimum)
-           : r.count ? tr4("Different|不一致|不同|不同")
-                     : tr4("Identical|完全一致|完全一致|完全一致")) +
-              tr4("    %1 ranges   /   %2 B|    %1 区間   /   %2 B|    %1 段   "
-                  "/   %2 B|    %1 段   /   %2 B")
+           : r.count ? tr4(msg::kDifferent)
+                     : tr4(msg::kIdentical)) +
+              tr4(msg::k1Ranges2B)
                   .arg(r.count)
                   .arg(r.total);
   if (r.count > r.spans.size())
-    info << tr4("First 4096 ranges "
-                "shown|先頭4096区間のみ表示|仅显示前4096段|僅顯示前4096段");
+    info << tr4(msg::kFirst4096RangesShown);
   QLabel summary;
   summary.setTextFormat(Qt::PlainText);
   summary.setText(info.join("\n"));
@@ -83,9 +81,9 @@ inline void showReport(QWidget &w, const Items &files, const RangeReport &r,
   QTreeWidget table;
   table.setRootIsDecorated(false);
   table.setAlternatingRowColors(true);
-  table.setHeaderLabels({tr4("Start|開始|开始|開始"),
-                         tr4("Last byte|終了（含む）|末字节|末位元組"),
-                         tr4("Length (B)|長さ (B)|长度 (B)|長度 (B)"),
+  table.setHeaderLabels({tr4(msg::kStart),
+                         tr4(msg::kLastByte),
+                         tr4(msg::kLengthB),
                          minimum ? "HEX" : "A  ·  HEX",
                          minimum ? "" : "B  ·  HEX"});
   if (minimum)
@@ -116,8 +114,8 @@ inline void showReport(QWidget &w, const Items &files, const RangeReport &r,
   layout.addWidget(&table);
   QDialogButtonBox buttons(QDialogButtonBox::Close);
   buttons.button(QDialogButtonBox::Close)
-      ->setText(tr4("Close|閉じる|关闭|關閉"));
-  auto copy = buttons.addButton(tr4("Copy table|表をコピー|复制表格|複製表格"),
+      ->setText(tr4(msg::kClose));
+  auto copy = buttons.addButton(tr4(msg::kCopyTable),
                                 QDialogButtonBox::ActionRole);
   QObject::connect(copy, &QPushButton::clicked, [&] {
     QStringList lines = info;
@@ -146,7 +144,7 @@ inline QString byteExample(int k, bool merge, bool rev) {
   QStringList tags;
   tags.resize(16);
   QStringList lines;
-  auto io = tr4("Input|入力|输入|輸入"), out = tr4("Output|出力|输出|輸出");
+  auto io = tr4(msg::kInput), out = tr4(msg::kOutput2);
   for (int i = 0; i < lanes.size(); i++) {
     QString line = (merge ? io : out) + " " + QString::number(i + 1);
     if (k == 0)
@@ -172,7 +170,7 @@ inline QString byteExample(int k, bool merge, bool rev) {
     body += lines[i];
   }
   return "<b>" + p.name() + "</b> &nbsp; " +
-         tr4("Example · HEX|配置例 · HEX|示例 · HEX|範例 · HEX") + "<br>" +
+         tr4(msg::kExampleHEX) + "<br>" +
          (merge ? body + "<br>↓<br>" + main : main + "<br>↓<br>" + body);
 }
 
@@ -183,8 +181,8 @@ inline QString layoutExample(int op, int mode) {
                "style='background-color:%1;color:white'>&nbsp;%2&nbsp;</span>")
         .arg(i ? "#AA420A" : "#135FA9", s);
   };
-  auto input = tr4("Input|入力|输入|輸入"),
-       output = tr4("Output|出力|输出|輸出");
+  auto input = tr4(msg::kInput),
+       output = tr4(msg::kOutput2);
   auto line = [](QString name, QString data) {
     return name + " &nbsp; " + data;
   };
@@ -258,7 +256,7 @@ inline QString layoutExample(int op, int mode) {
            "<br>" + line(name + (op == 33 || op == 34 ? " 2 · LOW" : " 2"), y);
   };
   return "<b>" + binaryTitle(op).toHtmlEscaped() + "</b> &nbsp; " +
-         tr4("Example · HEX|配置例 · HEX|示例 · HEX|範例 · HEX") +
+         tr4(msg::kExampleHEX) +
          (op == 21 ? " · +0x02" : "") + "<br>" + rows(input, a, b) +
          "<br>↓<br>" + rows(output, c, d);
 }

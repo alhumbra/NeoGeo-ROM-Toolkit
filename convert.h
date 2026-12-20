@@ -7,11 +7,7 @@ using B = QByteArray;
 using Parts = QList<B>;
 constexpr int MB = 1048576;
 B cryptRom(B, int, char, bool, const char *);
-#define need(yes) requireInput((yes), __FILE__, __LINE__)
-inline void requireInput(bool yes, const char *file, int line) {
-  if (!yes)
-    throw QString("%1:%2").arg(file).arg(line);
-}
+#include "core/Errors.h"
 inline QString crc(const B &b) {
   return QString::number(crc32(0, (const Bytef *)b.constData(), b.size()), 16)
       .rightJustified(8, '0');
@@ -19,7 +15,7 @@ inline QString crc(const B &b) {
 inline QString sha(const B &b) {
   return QCryptographicHash::hash(b, QCryptographicHash::Sha1).toHex();
 }
-B swap16(B b) {
+inline B swap16(B b) {
   need(b.size() % 2 == 0);
   auto p = b.data();
   for (int i = 0; i < b.size(); i += 2)
@@ -28,7 +24,7 @@ B swap16(B b) {
 }
 // Neo_cmc_xordata.py by Shigeshigeru. Deterministic blank slots, no forced
 // overwrite.
-B m1(B b, B want, bool write) {
+inline B m1(B b, B want, bool write) {
   need(b.size() >= 65536 && want.size() == 4);
   auto p = (uchar *)b.data();
   auto t = p + 0xf9a0;
@@ -61,7 +57,7 @@ B m1(B b, B want, bool write) {
   }
   return got;
 }
-B join(Parts a, int w) {
+inline B join(Parts a, int w) {
   if (w == 0)
     return a.join("");
   need(a.size() % 2 == 0 && w > 0);
@@ -78,7 +74,7 @@ B join(Parts a, int w) {
   }
   return out;
 }
-Parts split(const B &b, int n, int w = 0) {
+inline Parts split(const B &b, int n, int w = 0) {
   // Bound the number of allocations and output files before splitting.
   need(!b.isEmpty() && b.size() <= 512 * MB && n > 0 && w >= 0 &&
        b.size() % n == 0 && b.size() / n <= 4096 && (!w || n % w == 0));
@@ -99,13 +95,13 @@ Parts split(const B &b, int n, int w = 0) {
     }
   return a;
 }
-B packP(Parts a) {
+inline B packP(Parts a) {
   need(a.size() == 3 && a[0].size() == 4 * MB && a[1].size() == 4 * MB &&
        a[2].size() == MB);
   auto tail = a.takeLast();
   return join(a, 2) + tail;
 }
-Parts unpackP(B b) {
+inline Parts unpackP(B b) {
   need(b.size() == 9 * MB);
   return split(b.left(8 * MB), 4 * MB, 2) << b.right(MB);
 }
@@ -121,7 +117,7 @@ quint32 perm(quint32 v, const int (&order)[N], bool inv = false) {
   }
   return result;
 }
-B board(B b, int id, bool toPCB) {
+inline B board(B b, int id, bool toPCB) {
   need((id == 268 || id == 269) && b.size() == 64 * MB);
   const int addr[] = {4, 11, 14, 8, 12, 16, 0,  10, 19, 3, 6,
                       2, 7,  13, 1, 17, 9,  20, 15, 18, 5};
