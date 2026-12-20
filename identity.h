@@ -1,3 +1,4 @@
+// NRT 0.7.4, 2026-12-20. Input validation and output safety review.
 // NRT 0.7.3 Alpha, 2026-12-16. Added or adapted for the Qt GUI. See NOTICE.txt.
 #pragma once
 #include "romtools.h"
@@ -116,7 +117,7 @@ inline QStringList toolNames(const Job &j, const QString &input, int count) {
     QString stem = (j.op == 6 || j.op == 7 ? "271-" : base + "_") +
                    suffix.value(j.op, "output");
     if (j.op == 33)
-      stem += i == 0 ? "_high" : "_low";
+      stem += i == 1 ? "_high" : "_low";
     else if (j.op == 7)
       stem += QString::number(i);
     else if (count > 1)

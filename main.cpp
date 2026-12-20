@@ -1,3 +1,4 @@
+// NRT 0.7.4, 2026-12-20. Input validation and output safety review.
 // NRT 0.7.3 Alpha, 2026-12-16. Added or adapted for the Qt GUI. See NOTICE.txt.
 #include "desktop.h"
 #include "inspect.h"
@@ -9,6 +10,7 @@
 template <class F> bool background(QWidget *w, F f) {
   QProgressDialog p(tr4("Working…|処理中…|处理中…|處理中…"), {}, 0, 0, w);
   p.setCancelButton(nullptr);
+  p.setWindowFlag(Qt::WindowCloseButtonHint, false);
   p.setWindowModality(Qt::ApplicationModal);
   p.setMinimumDuration(0);
   QFutureWatcher<bool> watch;
@@ -24,6 +26,7 @@ template <class F> bool background(QWidget *w, F f) {
     }
   }));
   loop.exec();
+  watch.waitForFinished();
   p.close();
   return watch.result();
 }
@@ -87,18 +90,62 @@ int main(int argc, char **argv) {
   app.setWindowIcon(QIcon(cartridge));
   Window w;
   w.setAcceptDrops(true);
-  w.setWindowTitle("NeoGeo ROM Toolkit   /   0.7.3 Alpha");
+  w.setWindowTitle("NeoGeo ROM Toolkit   /   0.7.4 Alpha");
   w.resize(1120, 800);
   w.setMinimumSize(960, 720);
   QFile file(app.applicationDirPath() + "/recipes.json");
   if (!file.open(QIODevice::ReadOnly))
     return 2;
-  auto db = QJsonDocument::fromJson(file.readAll()).object();
+  constexpr qint64 maxRecipe = 4 * MB;
+  QByteArray config = file.read(maxRecipe + 1);
+  if (config.size() > maxRecipe || config.size() != file.size())
+    return 3;
+  auto db = QJsonDocument::fromJson(config).object();
   auto records = db["roms"].toArray();
   auto games = db["games"].toObject();
   auto routes = db["zipRoutes"].toObject();
-  if (records.isEmpty() || routes.isEmpty())
+  if (records.isEmpty() || records.size() > 4096 || games.isEmpty() ||
+      games.size() > 256 || routes.isEmpty())
     return 3;
+  const QRegularExpression hex8(R"(\A[0-9a-fA-F]{8}\z)");
+  const QRegularExpression hex40(R"(\A[0-9a-f]{40}\z)");
+  for (auto it = games.constBegin(); it != games.constEnd(); ++it) {
+    int id = it.key().toInt();
+    if (id < 1 || id > 999 || it.key() != QString::number(id) ||
+        !safeLeaf(it.value().toString()))
+      return 3;
+  }
+  const auto keys = db["keys"].toObject();
+  for (auto it = keys.constBegin(); it != keys.constEnd(); ++it)
+    if (!hex8.match(it.value().toString()).hasMatch())
+      return 3;
+  for (const auto &v : records) {
+    const auto r = v.toObject();
+    const auto t = r["t"].toString(), digest = r["sha"].toString();
+    if (!games.contains(QString::number(r["id"].toInt())) ||
+        !safeLeaf(r["name"].toString()) || !safeLeaf(r["set"].toString()) ||
+        (r.contains("wkName") && !safeLeaf(r["wkName"].toString())) ||
+        t.size() != 1 || !QString("PCMVS").contains(t) ||
+        r["size"].toInt() <= 0 || r["size"].toInt() > 128 * MB ||
+        r["op"].toInt(-1) < 0 || r["op"].toInt() > 1 ||
+        !hex8.match(r["crc"].toString()).hasMatch() ||
+        !(hex40.match(digest).hasMatch() ||
+          (r["sha"].isString() && digest.isEmpty() && r["wk"].toBool())))
+      return 3;
+  }
+  const QMap<QString, QStringList> allowedRoutes{
+      {"svc", {"svcpcb", "svcpcba"}}, {"svcpcb", {"svc", "svcpcba"}},
+      {"svcpcba", {"svc", "svcpcb"}}, {"mslug5", {"ms5pcb"}},
+      {"ms5pcb", {"mslug5"}}};
+  for (auto it = routes.constBegin(); it != routes.constEnd(); ++it) {
+    auto allowed = allowedRoutes.value(it.key());
+    auto destinations = it.value().toArray();
+    if (destinations.isEmpty() || destinations.size() > 2)
+      return 3;
+    for (const auto &target : destinations)
+      if (!allowed.removeOne(target.toString()))
+        return 3;
+  }
   QSettings cfg(app.applicationDirPath() + "/NRT.ini", QSettings::IniFormat);
   if (!app.arguments().contains("--smoke"))
     w.restoreGeometry(cfg.value("geometry").toByteArray());
@@ -108,7 +155,7 @@ int main(int argc, char **argv) {
   auto top = new QHBoxLayout;
   root->addLayout(top);
   QLabel brand(" NRT "), title("NeoGeo ROM Toolkit"),
-      version("  0.7.3   ALPHA");
+      version("  0.7.4   ALPHA");
   brand.setPixmap(cartridge.scaledToHeight(56, Qt::SmoothTransformation));
   brand.setToolTip("NeoGeo ROM Toolkit");
   title.setObjectName("title");
@@ -494,9 +541,7 @@ QListWidget::item:hover{background:%7}
   auto tool = [&] {
     if (groups.currentIndex() == 3)
       return sw.join.isChecked() ? 23 : 22;
-    return actions.currentRow() < 0
-               ? 8
-               : groupIds[groups.currentIndex()].at(actions.currentRow());
+    return groupIds.value(groups.currentIndex()).value(actions.currentRow(), 8);
   };
   auto selected = [&] {
     QList<int> rows;
@@ -974,7 +1019,11 @@ QListWidget::item:hover{background:%7}
     if (list.isEmpty())
       return;
     Items added;
-    if (!background(&w, [&] { added = scan(list, records); }))
+    qint64 remaining = 512 * MB;
+    for (const auto &item : items)
+      remaining -= item.data.size();
+    const int remainingFiles = 1024 - int(items.size());
+    if (!background(&w, [&] { added = scan(list, records, remaining, remainingFiles); }))
       return error();
     qint64 total = 0;
     for (auto &x : items)
@@ -1219,10 +1268,18 @@ QListWidget::item:hover{background:%7}
         QSet<QString> names;
         for (int i : rows) {
           auto x = items[i].match;
-          need(x["id"] == r["id"] && x["op"] == r["op"] &&
+          need((types[k] != 'P' || x["set"] == r["set"]) &&
+               x["id"] == r["id"] && x["op"] == r["op"] &&
                !names.contains(x["name"].toString()));
           names.insert(x["name"].toString());
           a << items[i].data;
+        }
+        if (types[k] == 'P' && smaProgram(id) && r["op"].toInt() == 1) {
+          // Raw program-only input remains possible in manual mode.
+          int count = 0;
+          for (const auto &chip : a)
+            count += chip.size() == MB / 4;
+          need(count == 1);
         }
         B sub = (set == "kof2003h" || set == "garouh") ? "h"
                 : set == "mslug3a"                     ? "a"
@@ -1261,7 +1318,7 @@ QListWidget::item:hover{background:%7}
       if (mode) {
         bool known = false, matched = false;
         for (QJsonValue v : records)
-          if (v["name"].toString() == names[i]) {
+          if ((mode == 2 ? wkFilename(v.toObject()) : v["name"].toString()) == names[i]) {
             known = true;
             if (v["size"].toInt() == output[i].size() &&
                 v["crc"].toString() == code &&

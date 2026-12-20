@@ -1,3 +1,4 @@
+// NRT 0.7.4, 2026-12-20. Input validation and output safety review.
 // NRT 0.7.2 Alpha, 2026-12-16. Added or adapted for the Qt GUI. See NOTICE.txt.
 #pragma once
 #include "files.h"
@@ -48,6 +49,12 @@ QString boardZip(const QString &root, const QString &target,
   need((target == "svcpcb" || target == "svcpcba" || target == "ms5pcb" ||
         target == "mslug5" || target == "svc") &&
        names.size() == parts.size());
+  need(!root.isEmpty() && QDir(root).exists());
+  QSet<QString> seen;
+  for (const auto &name : names) {
+    need(safeLeaf(name) && !seen.contains(name.toLower()));
+    seen.insert(name.toLower());
+  }
   QDir dir(root);
   auto dest = dir.absoluteFilePath(target + ".zip");
   if (QFileInfo::exists(dest))

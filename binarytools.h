@@ -1,3 +1,4 @@
+// NRT 0.7.4, 2026-12-20. Input validation and output safety review.
 // NRT 0.7.2 Alpha, 2026-12-16. Added or adapted for the Qt GUI. See NOTICE.txt.
 #pragma once
 #include "files.h"
@@ -8,7 +9,7 @@
 inline QString makeDummy(const QString &root, const B &prefix, int total,
                          int mode, const QString &name) {
   need(total > 0 && total <= 512 * MB && total >= prefix.size());
-  need(mode >= 0 && mode <= 2);
+  need(mode >= 0 && mode <= 2 && safeLeaf(name));
   need(QRegularExpression("^[A-Za-z0-9_-]{1,96}[.][A-Za-z0-9]{1,12}$")
            .match(name)
            .hasMatch());

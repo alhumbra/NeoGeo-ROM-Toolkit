@@ -1,3 +1,4 @@
+// NRT 0.7.4, 2026-12-20. Input validation and output safety review.
 // NRT 0.7.3 Alpha, 2026-12-16. Added or adapted for the Qt GUI. See NOTICE.txt.
 #pragma once
 #include <QtCore>
@@ -78,7 +79,9 @@ B join(Parts a, int w) {
   return out;
 }
 Parts split(const B &b, int n, int w = 0) {
-  need(n > 0 && b.size() % n == 0 && (!w || n % w == 0));
+  // Bound the number of allocations and output files before splitting.
+  need(!b.isEmpty() && b.size() <= 512 * MB && n > 0 && w >= 0 &&
+       b.size() % n == 0 && b.size() / n <= 4096 && (!w || n % w == 0));
   Parts a;
   if (!w) {
     for (int i = 0; i < b.size(); i += n)

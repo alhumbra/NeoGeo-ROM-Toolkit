@@ -1,9 +1,13 @@
+// NRT 0.7.4, 2026-12-20. Input validation and output safety review.
 // NRT 0.7.2 Alpha, 2026-12-16. Added or adapted for the Qt GUI. See NOTICE.txt.
 #include "svc.h"
 int tests() {
   QFile report("tests.log");
-  if (!report.open(QIODevice::WriteOnly))
-    return 2;
+  if (!report.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {
+    report.setFileName("tests-" + QUuid::createUuid().toString(QUuid::WithoutBraces) + ".log");
+    if (!report.open(QIODevice::WriteOnly | QIODevice::NewOnly))
+      return 2;
+  }
   QTextStream log(&report);
   int failures = 0;
   auto check = [&](QString name, auto fn) {
@@ -21,6 +25,69 @@ int tests() {
     }
     log << Qt::endl;
   };
+  auto rejects = [](auto fn) {
+    try { fn(); } catch (...) { return true; }
+    return false;
+  };
+  check("nibble disk roundtrip", [&] {
+    QTemporaryDir tmp;
+    need(tmp.isValid());
+    Job j{0, 33, 0, 0, 'C', {}, {}};
+    auto chips = j.run({B::fromHex("a512")});
+    auto names = toolNames(j, "sample.bin", 2);
+    QDir dir(saveParts(tmp.path(), chips, names));
+    auto rows = scan({dir.filePath("sample_nibble_high.bin"),
+                      dir.filePath("sample_nibble_low.bin")}, {});
+    return rows[0].data == B::fromHex("0a01") && rows[1].data == B::fromHex("0502");
+  });
+  check("SMA disk names", [&] {
+    QTemporaryDir tmp;
+    need(tmp.isValid());
+    QStringList names{"kf.neo-sma","green.neo-sma","neo-sma","white.neo-sma"};
+    QDir d(saveParts(tmp.path(), {"1","2","3","4"}, names));
+    for (int i = 0; i < names.size(); ++i)
+      need(scan({d.filePath(names[i])}, {}).first().data == B::number(i+1));
+    return true;
+  });
+  check("bounded split", [&] {
+    return rejects([&] { split(B(65536, 1), 1); }) &&
+           rejects([&] { split(B(8, 1), 0); }) &&
+           rejects([&] { split(B(8, 1), 3); });
+  });
+  check("rollback and reserved names", [&] {
+    QTemporaryDir tmp;
+    need(tmp.isValid());
+    for (QString name : {"../bad.bin", "a:b.bin", "bad.bin\n","CON.bin","same.bin"})
+      need(rejects([&]{saveParts(tmp.path(), {"a","b"}, {"same.bin",name});}));
+    return QDir(tmp.path()).isEmpty();
+  });
+  check("strict SHA before CRC fallback", [&] {
+    QTemporaryDir tmp;
+    need(tmp.isValid());
+    QDir dir(saveParts(tmp.path(), {"abc"}, {"data.bin"}));
+    QJsonObject weak{{"size",3},{"crc",crc("abc")},{"wk",true}};
+    auto strong = weak; strong["sha"] = sha("abc");
+    return scan({dir.filePath("data.bin")},{weak,strong}).first().match == strong;
+  });
+  check("bad BSwap and nibble inputs", [&] {
+    return rejects([&]{route({"ab","2 0 0 0 1"},1,false);}) &&
+           rejects([&]{route({"ab","2 0 0 1 2"},1,false);}) &&
+           rejects([&]{Job{0,34,0,0,'C',{}, {}}.run({B(1,16),B(1,0)});});
+  });
+  check("supplementary load budgets", [&] {
+    QTemporaryDir tmp;
+    need(tmp.isValid());
+    QDir d(saveParts(tmp.path(), {"aa","bb"}, {"a.bin","b.bin"}));
+    QStringList paths{d.filePath("a.bin"), d.filePath("b.bin")};
+    return rejects([&]{scan(paths, {}, 3, 2);}) &&
+           rejects([&]{scan(paths, {}, 4, 1);}) &&
+           scan(paths, {}, 4, 2).size() == 2;
+  });
+  check("output name policy", [&] {
+    return safeLeaf("neo-sma") && safeLeaf("kf.neo-sma") &&
+           !safeLeaf("NUL.txt") && !safeLeaf("COM1") &&
+           !safeLeaf("bad.bin\\n") && !safeLeaf("../bad");
+  });
   B raw(64 * MB, 0);
   quint32 seed = 21;
   for (char &c : raw) {
@@ -80,6 +147,15 @@ int tests() {
         "f4cb0b000000090000000b00000000000000000000008001000000002e2e2f70617274"
         "2e62696e504b0506000000000100010039000000340000000000");
     f.write(zipped);
+    f.close();
+    // Reject the original ../part.bin fixture without touching it.
+    need(rejects([&] { scan({f.fileName()}, {}); }));
+    need(f.open(QIODevice::ReadOnly) && f.readAll() == zipped);
+    f.close();
+    zipped.replace("../part.bin", "ok/part.bin");
+    f.setFileName(dir.filePath("valid.zip"));
+    need(f.open(QIODevice::NewOnly | QIODevice::WriteOnly));
+    need(f.write(zipped) == zipped.size() && f.flush());
     f.close();
     auto x = scan({f.fileName()}, {}).first();
     auto a = saveParts(dir.path(), {x.data}),

@@ -1,13 +1,14 @@
-NeoGeo ROM Toolkit 0.7.3 Alpha | 2026-12-16
+NeoGeo ROM Toolkit 0.7.4 Alpha | 2026-12-20
 NRT GUI and tools by alhumbra. Independent project, no affiliation or endorsement.
 GNU General Public License version 2 (GPL-2.0-only). See COPYING.
 Distributed without warranty, including merchantability or fitness for a particular purpose.
 Original notices and licenses for third-party contributions remain in effect.
 
 ScrapA (scrap_a) — Neo-CMC v3.3. See engine/README.txt.
-NRT changes dated 2026-12-16 for this release include an in-memory dispatch
+NRT changes dated 2026-12-16 for 0.7.3 include an in-memory dispatch
 adapter in engine/api.cpp, Qt interface, hashing, recipes, ZIP processing,
 binary tools, tests, build scripts and artwork created by alhumbra with AI tools.
+Changes dated 2026-12-20 cover input checks, output naming, ROM identification and tests.
 MAME-derived files retain their original attribution. See BSD.txt and file headers.
 Shigeshigeru (しげるさん) — M1 correction and PCB layout references, used
 with permission reported by the maintainer. Links in README.md.

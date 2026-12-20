@@ -1,7 +1,16 @@
+// NRT 0.7.4, 2026-12-20. Input validation and output safety review.
 // NRT 0.7.2 Alpha, 2026-12-16. Added or adapted for the Qt GUI. See NOTICE.txt.
 #pragma once
 #include "convert.h"
 #include <minizip/unzip.h>
+inline bool safeLeaf(const QString &name) {
+  static const QRegularExpression pattern(
+      R"(\A[A-Za-z0-9_-]{1,128}(?:[.][A-Za-z0-9_-]{1,32})?\z)");
+  static const QRegularExpression reserved(
+      R"(\A(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])(?:[.]|\z))",
+      QRegularExpression::CaseInsensitiveOption);
+  return pattern.match(name).hasMatch() && !reserved.match(name).hasMatch();
+}
 struct Item {
   QString name;
   B data;
@@ -9,11 +18,14 @@ struct Item {
   QJsonObject match;
 };
 using Items = QList<Item>;
-Items scan(QStringList paths, QJsonArray rows) {
+Items scan(QStringList paths, QJsonArray rows, qint64 left = 512 * MB,
+           int remainingFiles = 1024) {
+  need(left > 0 && left <= 512 * MB && remainingFiles > 0 && remainingFiles <= 1024 &&
+       paths.size() <= remainingFiles);
   Items out;
-  qint64 left = 512 * MB;
+  int entries = 0;
   auto add = [&](QString name, B bytes) {
-    need(!bytes.isEmpty() && bytes.size() <= left && out.size() < 1024);
+    need(!bytes.isEmpty() && bytes.size() <= left && out.size() < remainingFiles);
     left -= bytes.size();
     Item x{name, bytes, crc(bytes), sha(bytes), {}};
     for (auto value : rows) {
@@ -21,13 +33,18 @@ Items scan(QStringList paths, QJsonArray rows) {
       if (r["size"].toInt() == bytes.size() && r["crc"].toString() == x.crc32 &&
           (r["sha"].toString() == x.sha1 ||
            (r["sha"].toString().isEmpty() && r["wk"].toBool()))) {
-        x.match = r;
-        break;
+        if (!r["sha"].toString().isEmpty()) {
+          x.match = r;
+          break;
+        }
+        if (x.match.isEmpty())
+          x.match = r;
       }
     }
     out << x;
   };
   for (QString path : paths) {
+    need(out.size() < remainingFiles && QFileInfo(path).isFile());
     if (path.endsWith(".zip", Qt::CaseInsensitive)) {
       // minizip's Windows API uses narrow paths. Read via Qt callbacks.
       QFile f(path);
@@ -43,12 +60,11 @@ Items scan(QStringList paths, QJsonArray rows) {
       };
       io.zseek64_file = [](voidpf o, voidpf, ZPOS64_T n, int mode) -> long {
         auto f = static_cast<QFile *>(o);
-        return f->seek((mode == ZLIB_FILEFUNC_SEEK_END   ? f->size()
-                        : mode == ZLIB_FILEFUNC_SEEK_CUR ? f->pos()
-                                                         : 0) +
-                       qint64(n))
-                   ? 0
-                   : -1;
+        qint64 base = mode == ZLIB_FILEFUNC_SEEK_END ? f->size()
+                      : mode == ZLIB_FILEFUNC_SEEK_CUR ? f->pos() : 0;
+        if (base < 0 || n > quint64(std::numeric_limits<qint64>::max() - base))
+          return -1;
+        return f->seek(base + qint64(n)) ? 0 : -1;
       };
       io.zclose_file = [](voidpf, voidpf) { return 0; };
       io.zerror_file = [](voidpf o, voidpf) {
@@ -64,7 +80,14 @@ Items scan(QStringList paths, QJsonArray rows) {
         need(unzGetCurrentFileInfo64(z, &info, name, sizeof name, nullptr, 0,
                                      nullptr, 0) == UNZ_OK &&
              info.size_filename < sizeof name);
+        need(++entries <= 4096 && info.size_filename > 0 &&
+             !memchr(name, 0, info.size_filename));
+        QString entry = QDir::fromNativeSeparators(QString::fromUtf8(name));
+        entry.replace(QChar(92), '/');
+        need(!entry.startsWith('/') && !entry.contains(':') &&
+             !entry.split('/').contains(".."));
         if (info.uncompressed_size) {
+          need(out.size() < remainingFiles && !entry.endsWith('/'));
           need(info.uncompressed_size <= 128 * MB &&
                info.uncompressed_size <= quint64(left) &&
                unzOpenCurrentFile(z) == UNZ_OK);
@@ -77,7 +100,7 @@ Items scan(QStringList paths, QJsonArray rows) {
             pos += n;
           }
           need(unzCloseCurrentFile(z) == UNZ_OK);
-          add(QFileInfo(QString::fromUtf8(name)).fileName(), bytes);
+          add(QFileInfo(entry).fileName(), bytes);
         }
         state = unzGoToNextFile(z);
       }
@@ -95,6 +118,7 @@ Items scan(QStringList paths, QJsonArray rows) {
   return out;
 }
 QDir freshDirectory(QString root, QString prefix = "NRT") {
+  need(!root.isEmpty() && QDir(root).exists());
   QDir parent(root);
   auto name = prefix + "-" + QUuid::createUuid().toString(QUuid::WithoutBraces);
   need(parent.mkdir(name));
@@ -118,9 +142,7 @@ QString saveParts(QString root, const Parts &parts, QStringList names = {},
     ++i;
     auto name = names.empty() ? QString("part-%1.bin").arg(i, 2, 10, QChar('0'))
                               : names.at(i - 1);
-    need(QRegularExpression("^[A-Za-z0-9_-]+[.][A-Za-z0-9]+$")
-             .match(name)
-             .hasMatch());
+    need(safeLeaf(name));
     QFile f(d.filePath(name));
     need(f.open(QIODevice::WriteOnly | QIODevice::NewOnly));
     created << f.fileName();

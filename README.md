@@ -18,6 +18,8 @@ ROM・BIOSは付属しません。使用する権利のあるデータを用意�
 2. 一覧の行をダブルクリックして、タイトル、容量、CRC32、SHA-1を確認します。ファイル名だけで推定されたデータは自動変換の対象外です。
 3. 目的に合うタブを選び、出力先を指定して処理を実行します。完了後は出力先を開き、ログに警告やハッシュの不一致がないか確認します。
 
+読み込み上限は1ファイル128 MiB、一覧全体で1,024ファイル・512 MiBです。ZIP内の項目は1回の読み込みで合計4,096件までです。
+
 **ファイル一覧は3つのタブで共通です。** 別のタイトルを開く前に一覧をクリアしてください。
 
 | 操作 | 方法 |
@@ -33,6 +35,8 @@ ROM・BIOSは付属しません。使用する権利のあるデータを用意�
 **自動変換**では、処理するROMの種類にチェックを入れます。識別済みで変換に対応する種類だけが処理されます。
 
 **手動設定**では、タイトル、ROMの種類、変換方向を指定し、同じ種類の行を選択します。一覧の上から順に処理されるので、必要に応じて並べ替えてください。
+
+SMA搭載タイトルのPを自動で復号するときは、同じ版のPと対応する256 KiBのSMAを1本だけ用意してください。別の版のPを混ぜると処理が止まります。
 
 「暗号化」を選ぶと出力形式を指定できます。
 
@@ -64,6 +68,8 @@ BIOSが不足していても警告後に続行できますが、不足分は出�
 
 - **抽出**するには、復号・結合済みのCを1本選びます。
 - **格納**するには、`Ctrl` を押しながら復号・結合済みのCとSを選びます。順序は自動判別されます。
+
+通常分割と交互分離では、出力ファイル数が4,096以下になるように分割サイズを指定してください。
 
 ### BSwapで分割・結合する
 
@@ -98,6 +104,8 @@ $LASTEXITCODE
 2. Drop one game's files into the window or press `Ctrl+O`. Double-click a row to check its identity and hashes. Clear the shared list before switching games.
 3. Choose **ROM conversion** for encryption or decryption, **ZIP conversion** for Metal Slug 5 or SVC board sets, or **Binary tools** for splitting, joining and comparing files.
 4. Select an output folder, run the operation and check the log for warnings. In manual mode, drag rows into processing order before running.
+
+Each file may contain up to 128 MiB. The input list accepts up to 1,024 files and 512 MiB in total. Each import can scan up to 4,096 ZIP entries. For automatic SMA program decryption, use matching P chips and exactly one 256 KiB SMA from the same revision.
 
 <details>
 <summary>ライセンスと出典 / Credits and licenses</summary>

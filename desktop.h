@@ -1,4 +1,5 @@
-// NRT 0.7.3 Alpha, 2026-12-16. Added or adapted for the Qt GUI. See NOTICE.txt.
+// NRT 0.7.4, 2026-12-20. Input validation and output safety review.
+// NRT 0.7.4 Alpha, 2026-12-16. Added or adapted for the Qt GUI. See NOTICE.txt.
 #pragma once
 #include "identity.h"
 inline QString creditsHtml() {
@@ -7,7 +8,7 @@ inline QString creditsHtml() {
   };
   QString html =
       "<img src=\"qrc:/credits/nrt.png\" width=\"106\" height=\"74\" "
-      "style=\"float:right\"><h2>NeoGeo ROM Toolkit &nbsp; 0.7.3 Alpha</h2>";
+      "style=\"float:right\"><h2>NeoGeo ROM Toolkit &nbsp; 0.7.4 Alpha</h2>";
   html += "<h3>" +
           tr4("Original encryption and decryption "
               "engine|暗号化・復号エンジン原作者|加解密引擎原作者|"
