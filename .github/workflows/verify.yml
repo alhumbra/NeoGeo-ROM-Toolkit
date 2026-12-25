@@ -38,17 +38,17 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install MINGW64 dependencies
+      - name: Install UCRT64 dependencies
         if: runner.os == 'Windows'
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           cache: false
           install: >-
-            mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja mingw-w64-x86_64-qt6-base
-            mingw-w64-x86_64-zlib mingw-w64-x86_64-minizip
+            mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-zlib mingw-w64-ucrt-x86_64-minizip
 
       - name: Install Ubuntu dependencies
         if: runner.os == 'Linux'
@@ -62,8 +62,15 @@ jobs:
           echo "SHA=$GITHUB_SHA OS=$RUNNER_OS ARCH=$RUNNER_ARCH"
           test "$RUNNER_ARCH" = "${{ matrix.arch }}"
           if [[ "$RUNNER_OS" == Windows ]]; then
-            test "$MSYSTEM" = MINGW64
-            pacman -Q | grep '^mingw-w64-x86_64-'
+            test "$MSYSTEM" = UCRT64
+            test "$MINGW_PREFIX" = /ucrt64
+            for tool in g++ cmake ninja; do
+              case "$(command -v "$tool")" in
+                /ucrt64/bin/*) ;;
+                *) echo "Unexpected toolchain: $tool" >&2; exit 1 ;;
+              esac
+            done
+            pacman -Q | grep '^mingw-w64-ucrt-x86_64-'
           else
             dpkg-query -W g++ cmake ninja-build qt6-base-dev qt6-qpa-plugins libminizip-dev zlib1g-dev
           fi
