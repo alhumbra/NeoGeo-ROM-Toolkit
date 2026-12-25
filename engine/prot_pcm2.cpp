@@ -5,6 +5,7 @@
 //#include "emu.h"
 #include "prot_pcm2.h"
 #include "coretmpl.h"
+#include <cstring>
 
 //DEFINE_DEVICE_TYPE(NG_PCM2_PROT, pcm2_prot_device, "ng_pcm2_prot", "Neo Geo NEOPCM2 Protection")
 
@@ -45,7 +46,7 @@ void pcm2_prot_device::decrypt(uint8_t* ymrom, uint32_t ymsize, int value)
 
 		for (int i = 0; i < size / 2; i += (value / 2))
 		{
-			memcpy(&buffer[0], &rom[i], value);
+			std::memcpy(&buffer[0], &rom[i], value);
 			for (int j = 0; j < (value / 2); j++)
 			{
 				rom[i + j] = buffer[j ^ (value/4)];
@@ -77,7 +78,7 @@ void pcm2_prot_device::swap(uint8_t* ymrom, uint32_t ymsize, int value)
 	std::vector<uint8_t> buf(0x1000000);
 	int j, d;
 	uint8_t* src = ymrom;
-	memcpy(&buf[0], src, 0x1000000);
+	std::memcpy(&buf[0], src, 0x1000000);
 
 	for (int i = 0; i < 0x1000000; i++)
 	{
@@ -101,7 +102,7 @@ void pcm2_prot_device::encrypt(uint8_t* ymrom, uint32_t ymsize, int value)
 
 		for (int i = 0; i < size / 2; i += (value / 2))
 		{
-			memcpy(&buffer[0], &rom[i], value);
+			std::memcpy(&buffer[0], &rom[i], value);
 			for (int j = 0; j < (value / 2); j++)
 			{
 				rom[i + j ^ (value / 4)] = buffer[j];
@@ -132,7 +133,7 @@ void pcm2_prot_device::unswap(uint8_t* ymrom, uint32_t ymsize, int value)
 	std::vector<uint8_t> buf(0x1000000);
 	int j, d;
 	uint8_t* src = ymrom;
-	memcpy(&buf[0], src, 0x1000000);
+	std::memcpy(&buf[0], src, 0x1000000);
 
 	for (int i = 0; i < 0x1000000; i++)
 	{

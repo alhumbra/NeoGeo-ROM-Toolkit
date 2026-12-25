@@ -4,6 +4,7 @@
 //#include "emu.h"
 #include "prot_cmc.h"
 #include "coretmpl.h"
+#include <cstring>
 
 //DEFINE_DEVICE_TYPE(NG_CMC_PROT, cmc_prot_device, "ng_cmc_prot", "Neo Geo CMC42/CMC40 Protection")
 
@@ -884,7 +885,7 @@ void cmc_prot_device::cmc50_m1_decrypt(uint8_t* romcrypt, uint32_t romcrypt_size
 	//memcpy(rom2,rom, 0x10000);
 	//memcpy(rom2 + 0x10000, rom, 0x80000);
 
-	memcpy(rom2, &buffer[0], rom_size);
+	std::memcpy(rom2, &buffer[0], rom_size);
 
 	#if 0
 	{
@@ -940,7 +941,7 @@ void cmc_prot_device::cmc50_m1_encrypt(uint8_t* romcrypt, uint32_t romcrypt_size
 	//memcpy(rom2,rom, 0x10000);
 	//memcpy(rom2 + 0x10000, rom, 0x80000);
 
-	memcpy(rom2, &buffer[0], rom_size);
+	std::memcpy(rom2, &buffer[0], rom_size);
 
 #if 0
 	{

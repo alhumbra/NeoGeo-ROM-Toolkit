@@ -5,6 +5,7 @@
 //#include "emu.h"
 #include "prot_pvc.h"
 #include "coretmpl.h"
+#include <cstring>
 
 //enum endianness_t
 //{
@@ -129,21 +130,21 @@ uint32_t pvc_prot_device::mslug5_decrypt_68k(uint8_t* rom, uint32_t size)
 		rom[BYTE_XOR_LE(i+2)] = rom16 >> 8;
 	}
 
-	memcpy(&buf[0], rom, rom_size);
+	std::memcpy(&buf[0], rom, rom_size);
 	for (int i = 0; i < 0x0100000 / 0x10000; i++)
 	{
 		int ofst = (i & 0xf0) + bitswap<8>((i & 0x0f), 7, 6, 5, 4, 1, 0, 3, 2);
-		memcpy(&rom[i * 0x10000], &buf[ofst * 0x10000], 0x10000);
+		std::memcpy(&rom[i * 0x10000], &buf[ofst * 0x10000], 0x10000);
 	}
 	for (int i = 0x100000; i < 0x800000; i += 0x100)
 	{
 		int ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00700) + (bitswap<8>(((i & 0x0ff000) >> 12), 5, 4, 7, 6, 1, 0, 3, 2) << 12);
-		memcpy(&rom[i], &buf[ofst], 0x100);
+		std::memcpy(&rom[i], &buf[ofst], 0x100);
 	}
 
-	memcpy(&buf[0], rom, rom_size);
-	memcpy(&rom[0x100000], &buf[0x700000], 0x100000);
-	memcpy(&rom[0x200000], &buf[0x100000], 0x600000);
+	std::memcpy(&buf[0], rom, rom_size);
+	std::memcpy(&rom[0x100000], &buf[0x700000], 0x100000);
+	std::memcpy(&rom[0x200000], &buf[0x100000], 0x600000);
 	
 	return rom_size;
 }
@@ -155,20 +156,20 @@ uint32_t pvc_prot_device::mslug5_encrypt_68k(uint8_t* rom, uint32_t size)
 	int rom_size = 0x800000;
 	std::vector<uint8_t> buf(rom_size);
 
-	memcpy(&buf[0], rom, rom_size);
-	memcpy(&rom[0x700000], &buf[0x100000], 0x100000);
-	memcpy(&rom[0x100000], &buf[0x200000], 0x600000);
-	memcpy(&buf[0], rom, rom_size);
+	std::memcpy(&buf[0], rom, rom_size);
+	std::memcpy(&rom[0x700000], &buf[0x100000], 0x100000);
+	std::memcpy(&rom[0x100000], &buf[0x200000], 0x600000);
+	std::memcpy(&buf[0], rom, rom_size);
 
 	for (int i = 0x100000; i < 0x800000; i += 0x100)
 	{
 		int ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00700) + (bitswap<8>(((i & 0x0ff000) >> 12), 5, 4, 7, 6, 1, 0, 3, 2) << 12);
-		memcpy(&rom[i], &buf[ofst], 0x100);
+		std::memcpy(&rom[i], &buf[ofst], 0x100);
 	}
 	for (int i = 0; i < 0x0100000 / 0x10000; i++)
 	{
 		int ofst = (i & 0xf0) + bitswap<8>((i & 0x0f), 7, 6, 5, 4, 1, 0, 3, 2);
-		memcpy(&rom[i * 0x10000], &buf[ofst * 0x10000], 0x10000);
+		std::memcpy(&rom[i * 0x10000], &buf[ofst * 0x10000], 0x10000);
 	}
 
 	for (int i = 0x100000; i < 0x0800000; i += 4)
@@ -210,21 +211,21 @@ uint32_t pvc_prot_device::svc_px_decrypt(uint8_t* rom, uint32_t size)
 		rom[BYTE_XOR_LE(i+2)] = rom16 >> 8;
 	}
 
-	memcpy(&buf[0], rom, rom_size);
+	std::memcpy(&buf[0], rom, rom_size);
 	for (int i = 0; i < 0x0100000 / 0x10000; i++)
 	{
 		int ofst = (i & 0xf0) + bitswap<8>((i & 0x0f), 7, 6, 5, 4, 2, 3, 0, 1);
-		memcpy(&rom[i * 0x10000], &buf[ofst * 0x10000], 0x10000);
+		std::memcpy(&rom[i * 0x10000], &buf[ofst * 0x10000], 0x10000);
 	}
 
 	for (int i = 0x100000; i < 0x800000; i += 0x100)
 	{
 		int ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00a00) + (bitswap<8>(((i & 0x0ff000) >> 12), 4, 5, 6, 7, 1, 0, 3, 2) << 12);
-		memcpy(&rom[i], &buf[ofst], 0x100);
+		std::memcpy(&rom[i], &buf[ofst], 0x100);
 	}
-	memcpy(&buf[0], rom, rom_size );
-	memcpy(&rom[0x100000], &buf[0x700000], 0x100000);
-	memcpy(&rom[0x200000], &buf[0x100000], 0x600000);
+	std::memcpy(&buf[0], rom, rom_size );
+	std::memcpy(&rom[0x100000], &buf[0x700000], 0x100000);
+	std::memcpy(&rom[0x200000], &buf[0x100000], 0x600000);
 
 	return rom_size;
 }
@@ -236,21 +237,21 @@ uint32_t pvc_prot_device::svc_px_encrypt(uint8_t* rom, uint32_t size)
 	int rom_size = 0x800000;
 	std::vector<uint8_t> buf(rom_size);
 
-	memcpy(&buf[0], rom, rom_size);
-	memcpy(&rom[0x700000], &buf[0x100000], 0x100000);
-	memcpy(&rom[0x100000], &buf[0x200000], 0x600000);
-	memcpy(&buf[0], rom, rom_size);
+	std::memcpy(&buf[0], rom, rom_size);
+	std::memcpy(&rom[0x700000], &buf[0x100000], 0x100000);
+	std::memcpy(&rom[0x100000], &buf[0x200000], 0x600000);
+	std::memcpy(&buf[0], rom, rom_size);
 
 	for (int i = 0x100000; i < 0x800000; i += 0x100)
 	{
 		int ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00a00) + (bitswap<8>(((i & 0x0ff000) >> 12), 4, 5, 6, 7, 1, 0, 3, 2) << 12);
-		memcpy(&rom[i], &buf[ofst], 0x100);
+		std::memcpy(&rom[i], &buf[ofst], 0x100);
 	}
 
 	for (int i = 0; i < 0x0100000 / 0x10000; i++)
 	{
 		int ofst = (i & 0xf0) + bitswap<8>((i & 0x0f), 7, 6, 5, 4, 2, 3, 0, 1);
-		memcpy(&rom[i * 0x10000], &buf[ofst * 0x10000], 0x10000);
+		std::memcpy(&rom[i * 0x10000], &buf[ofst * 0x10000], 0x10000);
 	}
 
 	for (int i = 0x100000; i < 0x0800000; i += 4)
@@ -294,17 +295,17 @@ uint32_t pvc_prot_device::kf2k3pcb_decrypt_68k(uint8_t* rom, uint32_t size)
 	for (int i = 0; i < 0x0100000 / 0x10000; i++)
 	{
 		int ofst = (i & 0xf0) + bitswap<8>((i & 0x0f), 7, 6, 5, 4, 1, 0, 3, 2);
-		memcpy(&buf[i * 0x10000], &rom[ofst * 0x10000], 0x10000);
+		std::memcpy(&buf[i * 0x10000], &rom[ofst * 0x10000], 0x10000);
 	}
 
 	for (int i = 0x100000; i < 0x900000; i += 0x100)
 	{
 		int ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00300) + (bitswap<8>(((i & 0x0ff000) >> 12), 4, 5, 6, 7, 1, 0, 3, 2) << 12);
-		memcpy(&buf[i], &rom[ofst], 0x100);
+		std::memcpy(&buf[i], &rom[ofst], 0x100);
 	}
-	memcpy(&rom[0x000000], &buf[0x000000], 0x100000);
-	memcpy(&rom[0x100000], &buf[0x800000], 0x100000);
-	memcpy(&rom[0x200000], &buf[0x100000], 0x700000);
+	std::memcpy(&rom[0x000000], &buf[0x000000], 0x100000);
+	std::memcpy(&rom[0x100000], &buf[0x800000], 0x100000);
+	std::memcpy(&rom[0x200000], &buf[0x100000], 0x700000);
 
 	return rom_size - 0x100000;
 }
@@ -315,27 +316,27 @@ uint32_t pvc_prot_device::kf2k3pcb_encrypt_68k(uint8_t* rom, uint32_t size)
 	int rom_size = 0x900000;
 	std::vector<uint8_t> buf(rom_size);
 
-	memcpy(&buf[0], rom, rom_size - 0x100000);
-	memset(&buf[0x800000], 0xFF, 0x100000);
+	std::memcpy(&buf[0], rom, rom_size - 0x100000);
+	std::memset(&buf[0x800000], 0xFF, 0x100000);
 
-	memcpy(&rom[0x000000], &buf[0x000000], 0x100000);
-	memcpy(&rom[0x800000], &buf[0x100000], 0x100000);
-	memcpy(&rom[0x100000], &buf[0x200000], 0x700000);
+	std::memcpy(&rom[0x000000], &buf[0x000000], 0x100000);
+	std::memcpy(&rom[0x800000], &buf[0x100000], 0x100000);
+	std::memcpy(&rom[0x100000], &buf[0x200000], 0x700000);
 
 
 	for (int i = 0x100000; i < 0x900000; i += 0x100)
 	{
 		int ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00300) + (bitswap<8>(((i & 0x0ff000) >> 12), 4, 5, 6, 7, 1, 0, 3, 2) << 12);
-		memcpy(&buf[i], &rom[ofst], 0x100);
+		std::memcpy(&buf[i], &rom[ofst], 0x100);
 	}
 
 	for (int i = 0; i < 0x0100000 / 0x10000; i++)
 	{
 		int ofst = (i & 0xf0) + bitswap<8>((i & 0x0f), 7, 6, 5, 4, 1, 0, 3, 2);
-		memcpy(&buf[i * 0x10000], &rom[ofst * 0x10000], 0x10000);
+		std::memcpy(&buf[i * 0x10000], &rom[ofst * 0x10000], 0x10000);
 	}
 
-	memcpy(rom, &buf[0], rom_size);
+	std::memcpy(rom, &buf[0], rom_size);
 
 	for (int i = 0x100000; i < 0x800000; i += 4)
 	{
@@ -381,17 +382,17 @@ uint32_t pvc_prot_device::kof2003_decrypt_68k(uint8_t* rom, uint32_t size)
 	for (int i = 0; i < 0x0100000 / 0x10000; i++)
 	{
 		int ofst = (i & 0xf0) + bitswap<8>((i & 0x0f), 7, 6, 5, 4, 0, 1, 2, 3);
-		memcpy(&buf[i * 0x10000], &rom[ofst * 0x10000], 0x10000);
+		std::memcpy(&buf[i * 0x10000], &rom[ofst * 0x10000], 0x10000);
 	}
 
 	for (int i = 0x100000; i < 0x900000; i += 0x100)
 	{
 		int ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00800) + (bitswap<8>(((i & 0x0ff000) >> 12), 4, 5, 6, 7, 1, 0, 3, 2) << 12);
-		memcpy(&buf[i], &rom[ofst], 0x100);
+		std::memcpy(&buf[i], &rom[ofst], 0x100);
 	}
-	memcpy(&rom[0x000000], &buf[0x000000], 0x100000);
-	memcpy(&rom[0x100000], &buf[0x800000], 0x100000);
-	memcpy(&rom[0x200000], &buf[0x100000], 0x700000);
+	std::memcpy(&rom[0x000000], &buf[0x000000], 0x100000);
+	std::memcpy(&rom[0x100000], &buf[0x800000], 0x100000);
+	std::memcpy(&rom[0x200000], &buf[0x100000], 0x700000);
 
 	return rom_size - 0x100000;
 }
@@ -403,26 +404,26 @@ uint32_t pvc_prot_device::kof2003_encrypt_68k(uint8_t* rom, uint32_t size)
 	int rom_size = 0x900000;
 	std::vector<uint8_t> buf(rom_size);
 
-	memcpy(&buf[0], rom, rom_size - 0x100000);
-	memset(&buf[0x800000], 0xFF, 0x100000);
+	std::memcpy(&buf[0], rom, rom_size - 0x100000);
+	std::memset(&buf[0x800000], 0xFF, 0x100000);
 
-	memcpy(&rom[0x000000], &buf[0x000000], 0x100000);
-	memcpy(&rom[0x800000], &buf[0x100000], 0x100000);
-	memcpy(&rom[0x100000], &buf[0x200000], 0x700000);
+	std::memcpy(&rom[0x000000], &buf[0x000000], 0x100000);
+	std::memcpy(&rom[0x800000], &buf[0x100000], 0x100000);
+	std::memcpy(&rom[0x100000], &buf[0x200000], 0x700000);
 
 	for (int i = 0x100000; i < 0x900000; i += 0x100)
 	{
 		int ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00800) + (bitswap<8>(((i & 0x0ff000) >> 12), 4, 5, 6, 7, 1, 0, 3, 2) << 12);
-		memcpy(&buf[i], &rom[ofst], 0x100);
+		std::memcpy(&buf[i], &rom[ofst], 0x100);
 	}
 
 	for (int i = 0; i < 0x0100000 / 0x10000; i++)
 	{
 		int ofst = (i & 0xf0) + bitswap<8>((i & 0x0f), 7, 6, 5, 4, 0, 1, 2, 3);
-		memcpy(&buf[i * 0x10000], &rom[ofst * 0x10000], 0x10000);
+		std::memcpy(&buf[i * 0x10000], &rom[ofst * 0x10000], 0x10000);
 	}
 
-	memcpy(rom, &buf[0], rom_size);
+	std::memcpy(rom, &buf[0], rom_size);
 
 	for (int i = 0x100000; i < 0x800000; i += 4)
 	{
@@ -471,16 +472,16 @@ uint32_t pvc_prot_device::kof2003h_decrypt_68k(uint8_t* rom, uint32_t size)
 	for (int i = 0; i < 0x0100000 / 0x10000; i++)
 	{
 		int ofst = (i & 0xf0) + bitswap<8>((i & 0x0f), 7, 6, 5, 4, 1, 0, 3, 2);
-		memcpy(&buf[i * 0x10000], &rom[ofst * 0x10000], 0x10000);
+		std::memcpy(&buf[i * 0x10000], &rom[ofst * 0x10000], 0x10000);
 	}
 	for (int i = 0x100000; i < 0x900000; i += 0x100)
 	{
 		int ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00400) + (bitswap<8>(((i & 0x0ff000) >> 12), 6, 7, 4, 5, 0, 1, 2, 3) << 12);
-		memcpy(&buf[i], &rom[ofst], 0x100);
+		std::memcpy(&buf[i], &rom[ofst], 0x100);
 	}
-	memcpy(&rom[0x000000], &buf[0x000000], 0x100000);
-	memcpy(&rom[0x100000], &buf[0x800000], 0x100000);
-	memcpy(&rom[0x200000], &buf[0x100000], 0x700000);
+	std::memcpy(&rom[0x000000], &buf[0x000000], 0x100000);
+	std::memcpy(&rom[0x100000], &buf[0x800000], 0x100000);
+	std::memcpy(&rom[0x200000], &buf[0x100000], 0x700000);
 
 	return rom_size - 0x100000;
 }
@@ -492,25 +493,25 @@ uint32_t pvc_prot_device::kof2003h_encrypt_68k(uint8_t* rom, uint32_t size)
 	int rom_size = 0x900000;
 	std::vector<uint8_t> buf(rom_size);
 
-	memcpy(&buf[0], rom, rom_size - 0x100000);
-	memset(&buf[0x800000], 0xFF, 0x100000);
+	std::memcpy(&buf[0], rom, rom_size - 0x100000);
+	std::memset(&buf[0x800000], 0xFF, 0x100000);
 
-	memcpy(&rom[0x000000], &buf[0x000000], 0x100000);
-	memcpy(&rom[0x800000], &buf[0x100000], 0x100000);
-	memcpy(&rom[0x100000], &buf[0x200000], 0x700000);
+	std::memcpy(&rom[0x000000], &buf[0x000000], 0x100000);
+	std::memcpy(&rom[0x800000], &buf[0x100000], 0x100000);
+	std::memcpy(&rom[0x100000], &buf[0x200000], 0x700000);
 
 	for (int i = 0x100000; i < 0x900000; i += 0x100)
 	{
 		int ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00400) + (bitswap<8>(((i & 0x0ff000) >> 12), 6, 7, 4, 5, 0, 1, 2, 3) << 12);
-		memcpy(&buf[i], &rom[ofst], 0x100);
+		std::memcpy(&buf[i], &rom[ofst], 0x100);
 	}
 	for (int i = 0; i < 0x0100000 / 0x10000; i++)
 	{
 		int ofst = (i & 0xf0) + bitswap<8>((i & 0x0f), 7, 6, 5, 4, 1, 0, 3, 2);
-		memcpy(&buf[i * 0x10000], &rom[ofst * 0x10000], 0x10000);
+		std::memcpy(&buf[i * 0x10000], &rom[ofst * 0x10000], 0x10000);
 	}
 
-	memcpy(rom, &buf[0], rom_size);
+	std::memcpy(rom, &buf[0], rom_size);
 
 	for (int i = 0x100000; i < 0x800000; i += 4)
 	{

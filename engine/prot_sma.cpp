@@ -5,6 +5,7 @@
 //#include "emu.h"
 #include "prot_sma.h"
 #include "coretmpl.h"
+#include <cstring>
 
 //DEFINE_DEVICE_TYPE(NG_SMA_PROT, sma_prot_device, "ng_sma_prot", "Neo Geo SMA Protection")
 
@@ -428,7 +429,7 @@ uint32_t sma_prot_device::kof99_decrypt_68k(uint8_t* base, uint32_t size)
 	for (int i = 0; i < 0x600000/2; i += 0x800/2)
 	{
 		uint16_t buffer[0x800/2];
-		memcpy(buffer, &rom[i], 0x800);
+		std::memcpy(buffer, &rom[i], 0x800);
 		for (int j = 0; j < 0x800/2; j++)
 			rom[i+j] = buffer[bitswap<24>(j,23,22,21,20,19,18,17,16,15,14,13,12,11,10,6,2,4,9,8,3,1,7,0,5)];
 	}
@@ -456,7 +457,7 @@ uint32_t sma_prot_device::kof99_encrypt_68k(uint8_t* base, uint32_t size)
 	for (int i = 0; i < 0x600000 / 2; i += 0x800 / 2)
 	{
 		uint16_t buffer[0x800 / 2];
-		memcpy(buffer, &rom[i], 0x800);
+		std::memcpy(buffer, &rom[i], 0x800);
 		for (int j = 0; j < 0x800 / 2; j++)
 			rom[i + j] = buffer[bitswap<24>(j, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 6, 5, 2, 9, 0, 7, 4, 8, 3, 1)];
 	}
@@ -486,7 +487,7 @@ uint32_t sma_prot_device::garou_decrypt_68k(uint8_t* base, uint32_t size)
 	for (int i = 0; i < 0x800000/2; i += 0x8000/2)
 	{
 		uint16_t buffer[0x8000/2];
-		memcpy(buffer, &rom[i], 0x8000);
+		std::memcpy(buffer, &rom[i], 0x8000);
 		for (int j = 0; j < 0x8000/2; j++)
 			rom[i+j] = buffer[bitswap<24>(j,23,22,21,20,19,18,17,16,15,14,9,4,8,3,13,6,2,7,0,12,1,11,10,5)];
 	}
@@ -502,7 +503,7 @@ uint32_t sma_prot_device::garou_encrypt_68k(uint8_t* base, uint32_t size)
 	for (int i = 0; i < 0x800000 / 2; i += 0x8000 / 2)
 	{
 		uint16_t buffer[0x8000 / 2];
-		memcpy(buffer, &rom[i], 0x8000);
+		std::memcpy(buffer, &rom[i], 0x8000);
 		for (int j = 0; j < 0x8000 / 2; j++)
 			rom[i + j] = buffer[bitswap<24>(j, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 9, 4, 2, 1, 13, 11, 6, 8, 0, 12, 10, 7, 3, 5)];
 	}
@@ -540,7 +541,7 @@ uint32_t sma_prot_device::garouh_decrypt_68k(uint8_t* base, uint32_t size)
 	for (int i = 0; i < 0x800000/2; i += 0x8000/2)
 	{
 		uint16_t buffer[0x8000/2];
-		memcpy(buffer, &rom[i], 0x8000);
+		std::memcpy(buffer, &rom[i], 0x8000);
 		for (int j = 0; j < 0x8000/2; j++)
 			rom[i+j] = buffer[bitswap<24>(j,23,22,21,20,19,18,17,16,15,14,12,8,1,7,11,3,13,10,6,9,5,4,0,2)];
 	}
@@ -556,7 +557,7 @@ uint32_t sma_prot_device::garouh_encrypt_68k(uint8_t* base, uint32_t size)
 	for (int i = 0; i < 0x800000 / 2; i += 0x8000 / 2)
 	{
 		uint16_t buffer[0x8000 / 2];
-		memcpy(buffer, &rom[i], 0x8000);
+		std::memcpy(buffer, &rom[i], 0x8000);
 		for (int j = 0; j < 0x8000 / 2; j++)
 			// GUI 0.2: inverse of garouh_decrypt_68k. v3.3 repeated bit 2 and lost bit 1.
 			rom[i + j] = buffer[bitswap<24>(j, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 7, 13, 9, 6, 4, 12, 10, 5, 3, 2, 8, 0, 11, 1)];
@@ -594,7 +595,7 @@ uint32_t sma_prot_device::mslug3_decrypt_68k(uint8_t* base, uint32_t size)
 	for (int i = 0; i < 0x800000/2; i += 0x10000/2)
 	{
 		uint16_t buffer[0x10000/2];
-		memcpy(buffer, &rom[i], 0x10000);
+		std::memcpy(buffer, &rom[i], 0x10000);
 		for (int j = 0; j < 0x10000/2; j++)
 			rom[i+j] = buffer[bitswap<24>(j,23,22,21,20,19,18,17,16,15,2,11,0,14,6,4,13,8,9,3,10,7,5,12,1)];
 	}
@@ -610,7 +611,7 @@ uint32_t sma_prot_device::mslug3_encrypt_68k(uint8_t* base, uint32_t size)
 	for (int i = 0; i < 0x800000 / 2; i += 0x10000 / 2)
 	{
 		uint16_t buffer[0x10000 / 2];
-		memcpy(buffer, &rom[i], 0x10000);
+		std::memcpy(buffer, &rom[i], 0x10000);
 		for (int j = 0; j < 0x10000 / 2; j++)
 			rom[i + j] = buffer[bitswap<24>(j, 23, 22, 21, 20, 19, 18, 17, 16, 15, 11, 8, 1, 13, 4, 6, 7, 3, 10, 2, 9, 5, 14, 0, 12)];
 	}
@@ -647,7 +648,7 @@ uint32_t sma_prot_device::mslug3a_decrypt_68k(uint8_t* base, uint32_t size)
 	for (int i = 0;i < 0x800000/2; i += 0x10000/2)
 	{
 		uint16_t buffer[0x10000/2];
-		memcpy(buffer,&rom[i],0x10000);
+		std::memcpy(buffer,&rom[i],0x10000);
 		for (int j = 0;j < 0x10000/2;j++)
 			rom[i+j] = buffer[bitswap<24>(j,23,22,21,20,19,18,17,16,15,12,0,11,3,4,13,6,8,14,7,5,2,10,9,1)];
 	}
@@ -663,7 +664,7 @@ uint32_t sma_prot_device::mslug3a_encrypt_68k(uint8_t* base, uint32_t size)
 	for (int i = 0; i < 0x800000 / 2; i += 0x10000 / 2)
 	{
 		uint16_t buffer[0x10000 / 2];
-		memcpy(buffer, &rom[i], 0x10000);
+		std::memcpy(buffer, &rom[i], 0x10000);
 		for (int j = 0; j < 0x10000 / 2; j++)
 			rom[i + j] = buffer[bitswap<24>(j, 23, 22, 21, 20, 19, 18, 17, 16, 15, 6, 9, 14, 12, 2, 1, 7, 5, 8, 4, 10, 11, 3, 0, 13)];
 	}
@@ -695,7 +696,7 @@ uint32_t sma_prot_device::kof2000_decrypt_68k(uint8_t* base, uint32_t size)
 	for (int i = 0; i < 0x63a000/2; i += 0x800/2)
 	{
 		uint16_t buffer[0x800/2];
-		memcpy(buffer, &rom[i], 0x800);
+		std::memcpy(buffer, &rom[i], 0x800);
 		for (int j = 0; j < 0x800/2; j++)
 			rom[i+j] = buffer[bitswap<24>(j,23,22,21,20,19,18,17,16,15,14,13,12,11,10,4,1,3,8,6,2,7,0,9,5)];
 	}
@@ -723,7 +724,7 @@ uint32_t sma_prot_device::kof2000_encrypt_68k(uint8_t* base, uint32_t size)
 	for (int i = 0; i < 0x63a000 / 2; i += 0x800 / 2)
 	{
 		uint16_t buffer[0x800 / 2];
-		memcpy(buffer, &rom[i], 0x800);
+		std::memcpy(buffer, &rom[i], 0x800);
 		for (int j = 0; j < 0x800 / 2; j++)
 			rom[i + j] = buffer[bitswap<24>(j, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 1, 6, 3, 5, 0, 9, 7, 4, 8, 2)];
 	}
