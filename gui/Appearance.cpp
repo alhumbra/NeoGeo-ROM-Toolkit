@@ -63,6 +63,7 @@ void Workbench::translate() {
   lang = language.currentIndex();
   engineCredit.setText(tr4(msg::kNeoCMCV33OriginalEngineBy));
   settings.setText(tr4(msg::kSettings));
+  auditButton.setText(tr4("ROM audit|ROM監査|ROM审核|ROM檢查"));
   about.setText(tr4(msg::kAbout));
   saveLog.setText(tr4(msg::kSaveLog));
   add.setToolTip(tr4(msg::kAddInputFiles) + " (Ctrl+O)");

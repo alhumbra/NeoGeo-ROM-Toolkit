@@ -1,6 +1,6 @@
 # NRT の内部構成
 
-起点は v0.7.4-alpha の b7cd0c22ecf972711c11f625035202858c8d0436。今回は構造整理のみ。レシピ、出力名、バイト列、引数、画面、版番号の変更は別の差分にする。
+0.8.0 Alpha は develop 30dd5a5cbd2293844b0916f7ce93564f52b5431c の UCRT64 移行版を基準に、外部DATを使うROM監査を統合したもの。既存変換のレシピと出力互換性を維持する。
 
 ## 処理を追う順序
 
@@ -20,7 +20,7 @@
 
 ## Windows での確認
 
-Qt 6、MinGW、CMake、zlib、minizip を用意し、新しいビルド先で実行する。
+Qt 6、MSYS2 UCRT64 の GCC、CMake、zlib、minizip を用意し、新しいビルド先で実行する。
 
 ~~~powershell
 cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
@@ -31,3 +31,12 @@ ctest --test-dir build --output-on-failure
 - tests/CoreChecks.cpp は独立した nrt_core_checks。ctest --test-dir build -R core_checks で辞書、引数、設定、書込保護、分割境界などを検査する。
 - tests/RoundTrip.cpp と tests/Smoke.cpp は既存の --test と --smoke を維持するため NRT にリンクする。tests/Tests.h が入口。画面変更時はプレビューと通常操作も確認する。
 - 他の担当者へ渡す際は基準コミット、変更範囲、試験結果、未検証事項を明記する。実データ、非公開試験記録、個人パスは配布物に入れない。配布設定、依存固定、公開処理は別途管理する。
+
+## ROM監査
+
+gui/AuditDialog.cpp が既存の Items を参照する。core/Audit.cpp の parse は読み戻せるファイルを2回走査する。最初に親子関係と機種を調べ、次にNEOGEOの行だけを取り込む。入力上限1 GiB、6万行、1セット1024件。XMLの game / machine、行指向の ClrMamePro、WinKawaksのRomCenter 2.00に対応する。機種の手掛かりがないセットは取りこぼす可能性がある。
+キャッシュはポータブルフォルダの nrt-audit-2.cache から 4.cache まで。JSON本体上限10 MiB、形式識別子とSHA-256付き。バックグラウンドで解析し、成功時にQSaveFileで置換する。監査画面を開くまで読まない。データは変換レシピに混ぜない。
+ranked の順序は候補の目安。compare はSHA-1指定があれば必ず検証する。optional属性なしの不足は必須と断定しない。親セットやBIOSの存在確認は別途行う。exportZip は一致分のみ verifiedZip に渡し、保存前に再展開して比較する。入出力の安全制限は files.h と svczip.h を参照。
+CTest の audit_checks は合成入力で実行する。手元では nrt_audit_checks.exe に WinKawaks 1.65 の ClrMamePro と RomCenter の2ファイルを順に渡してセット一覧とキャッシュ復元を比較できる。実DATをリポジトリに含めない。
+
+監査用識別データはユーザーが外部DATとして登録する。DAT原本・生成DB・キャッシュは同梱しない。既存の外部DATキャッシュとの互換性のため、スロットIDは2〜4を維持する。

@@ -1,5 +1,5 @@
 // NRT 0.7.4, 2026-12-20. Input validation and output safety review.
-// NRT 0.7.4 Alpha, 2026-12-16. Added or adapted for the Qt GUI. See NOTICE.txt.
+// NRT 0.8.0 Alpha, 2026-12-16. Added or adapted for the Qt GUI. See NOTICE.txt.
 #pragma once
 #include <QtWidgets>
 #include "identity.h"
@@ -9,7 +9,7 @@ inline QString creditsHtml() {
   };
   QString html =
       "<img src=\"qrc:/credits/nrt.png\" width=\"106\" height=\"74\" "
-      "style=\"float:right\"><h2>NeoGeo ROM Toolkit &nbsp; 0.7.4 Alpha</h2>";
+      "style=\"float:right\"><h2>NeoGeo ROM Toolkit &nbsp; 0.8.0 Alpha</h2>";
   html += "<h3>" +
           tr4(msg::kOriginalEncryptionAndDecryptionEngine) +
           "</h3>";
@@ -81,6 +81,7 @@ inline void buildCredits(QTabWidget &pages) {
       "#159e8b", pages.palette().color(QPalette::Window).lightness() < 128
                      ? "#68e0c6"
                      : "#09695f"));
+  view->append("<p>ROM audit data • MAME 0.289 (MAMEdev) / FinalBurn Neo 1.0.0.03 (FBNeo Team) / WinKawaks 1.65 (Mr. K)</p>");
   pages.addTab(view, tr4(msg::kCredits));
   for (QString name : QStringList{"engine/README.txt", "COPYING", "BSD.txt"}) {
     QFile f(":/credits/" + name);

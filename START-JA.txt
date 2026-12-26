@@ -1,4 +1,4 @@
-﻿NeoGeo ROM Toolkit 0.7.4 α版　2026-12-20
+﻿NeoGeo ROM Toolkit 0.8.0 α版
 開発中のα版です。画面、設定、出力形式は今後変更する場合があります。
 ROM・BIOSは付属しません。権利のあるデータのコピーを使用し、原本を別途保管してください。
 非公式の個人制作ツールです。動作保証はありません。ライセンスはNOTICE.txtとCOPYINGを参照してください。
@@ -7,12 +7,13 @@ Windows x64 配布版
 ZIPをフォルダーごと展開して NRT.exe を起動してください。DLL、recipes.json、サブフォルダーは移動しないでください。
 読み込み上限は1ファイル128 MiB、一覧全体で1,024ファイル・512 MiBです。ZIP内の項目は1回の読み込みで合計4,096件までです。
 通常分割・交互分離は最大4,096出力です。
+ROM監査では、監査画面で使用する形式を選び「DAT読込」から手元のDATを登録してください。監査用の識別DBとDATは付属しません。
 
 Windows x64 ソースからのビルド
-MSYS2 の MINGW64 環境で次のパッケージを準備してください。
-pacman -S --needed mingw-w64-x86_64-{gcc,cmake,make,qt6-base,minizip,zlib,python}
+MSYS2 の UCRT64 環境で次のパッケージを準備してください。
+pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,cmake,make,qt6-base,minizip,zlib,python}
 展開先で build-windows.cmd を実行すると、ビルドとテスト後に local-portable 内に NRT.exe を作ります。
-MINGW64 の bin が PATH にある環境で実行してください。DLLを含む生成物の再配布には別途ライセンス対応が必要です。
+UCRT64 の bin が PATH にある環境で実行してください。DLLを含む生成物の再配布には別途ライセンス対応が必要です。
 今回の確認環境は Windows x64 です。
 
 バイナリツールの「配列」と「基本」の色付き数列は固定の説明例です。実際の入力データは表示しません。

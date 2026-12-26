@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.18)
-project(NRT VERSION 0.7.4 LANGUAGES CXX)
+project(NRT VERSION 0.8.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 find_package(Qt6 REQUIRED COMPONENTS Widgets Concurrent)
 find_package(ZLIB REQUIRED)
@@ -13,18 +13,20 @@ else()
 target_compile_options(engine PRIVATE -fno-strict-aliasing)
 endif()
 set(CMAKE_AUTORCC ON)
-add_library(nrt_core STATIC core/Recipes.cpp core/Conversion.cpp core/Tools.cpp)
+add_library(nrt_core STATIC core/Audit.cpp core/Recipes.cpp core/Conversion.cpp core/Tools.cpp)
 target_include_directories(nrt_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(nrt_core PUBLIC engine ZLIB::ZLIB ${MINI})
 
 add_executable(NRT WIN32 main.cpp credits.qrc presets.qrc
-  gui/Layout.cpp gui/Appearance.cpp gui/Events.cpp gui/State.cpp
+  gui/AuditDialog.cpp gui/Layout.cpp gui/Appearance.cpp gui/Events.cpp gui/State.cpp
   gui/Inputs.cpp gui/Execute.cpp cli/Commands.cpp
   tests/RoundTrip.cpp tests/Smoke.cpp)
 target_precompile_headers(NRT PRIVATE <QtWidgets> <QtConcurrent>)
 if(WIN32)
   enable_language(RC)
-  target_sources(NRT PRIVATE nrt.rc)
+  target_sources(NRT PRIVATE nrt.rc gui/Knock.cpp)
+  target_link_libraries(NRT PRIVATE winmm)
+  set_property(SOURCE nrt.rc APPEND PROPERTY OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/knock.wav")
   target_include_directories(NRT PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 else()
   install(FILES nrt.png DESTINATION share/pixmaps RENAME nrt.png)
@@ -41,3 +43,7 @@ set_tests_properties(interface PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen
 add_executable(nrt_core_checks tests/CoreChecks.cpp)
 target_link_libraries(nrt_core_checks PRIVATE nrt_core)
 add_test(NAME core_checks COMMAND nrt_core_checks)
+
+add_executable(nrt_audit_checks tests/AuditChecks.cpp)
+target_link_libraries(nrt_audit_checks PRIVATE nrt_core)
+add_test(NAME audit_checks COMMAND nrt_audit_checks)

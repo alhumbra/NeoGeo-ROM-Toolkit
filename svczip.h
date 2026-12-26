@@ -44,15 +44,13 @@ inline B svcCompatP(const B &p1, const B &p2) {
   qToLittleEndian(value, p.data() + p.size() - 4);
   return p;
 }
-inline QString boardZip(const QString &root, const QString &target,
+inline QString verifiedZip(const QString &root, const QString &target,
                  const QStringList &names, const Parts &parts) {
-  need((target == "svcpcb" || target == "svcpcba" || target == "ms5pcb" ||
-        target == "mslug5" || target == "svc") &&
-       names.size() == parts.size());
+  need(safeLeaf(target) && !names.isEmpty() && names.size()==parts.size());
   need(!root.isEmpty() && QDir(root).exists());
   QSet<QString> seen;
   for (const auto &name : names) {
-    need(safeLeaf(name) && !seen.contains(name.toLower()));
+    need(safeArchiveLeaf(name) && !seen.contains(name.toLower()));
     seen.insert(name.toLower());
   }
   QDir dir(root);
@@ -106,4 +104,12 @@ inline QString boardZip(const QString &root, const QString &target,
   need(f.rename(dest));
   f.setAutoRemove(false);
   return dest;
+}
+
+inline QString boardZip(const QString &root, const QString &target,
+                 const QStringList &names, const Parts &parts) {
+  need((target == "svcpcb" || target == "svcpcba" || target == "ms5pcb" ||
+        target == "mslug5" || target == "svc") &&
+       names.size() == parts.size());
+  return verifiedZip(root,target,names,parts);
 }

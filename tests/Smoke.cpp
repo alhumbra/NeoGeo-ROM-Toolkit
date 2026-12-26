@@ -1,6 +1,7 @@
 // NRT • structural refactor, 2026-12-20. See NOTICE.txt.
-#include "gui/Workbench.h"
 #include "cli/Options.h"
+#include "core/Audit.h"
+#include "gui/Workbench.h"
 
 int Workbench::smoke() {
   need(!validVerification("--verify-roundtrip", 5));
@@ -34,7 +35,8 @@ int Workbench::smoke() {
     }
   Items fake{Item{"sfix.sfix", "x", {}, {}, {}}};
   auto state = identifyBios(fake);
-  need(state.missing.size() == 3 && biosInfo(fake, state, false).contains("#905600"));
+  need(state.missing.size() == 3 &&
+       biosInfo(fake, state, false).contains("#905600"));
   state.files["sp-4x.sp1"] = "x";
   state.generated = true;
   state.files["000-lo.lo"] = "x";
@@ -56,7 +58,8 @@ int Workbench::smoke() {
   need(inspectBytes("abc", "", 0).total == 3);
   auto many = inspectBytes(B("ab").repeated(5000), B("ac").repeated(5000), 0);
   need(many.count == 5000 && many.spans.size() == 4096 && many.total == 5000);
-  auto pad = inspectBytes(B(256, 0) + B(256, char(255)) + "x" + B(255, 0), {}, 256);
+  auto pad =
+      inspectBytes(B(256, 0) + B(256, char(255)) + "x" + B(255, 0), {}, 256);
   need(pad.count == 2 && pad.total == 512 && pad.spans.last().end == 512);
   need(inspectBytes(B(257, 0), {}, 256).total == 257);
   need(byteExample(0, false, true).indexOf("ODD") <
@@ -75,18 +78,22 @@ int Workbench::smoke() {
         int within = pos % chunk;
         if (p.kind.contains("SWAP"))
           within ^= 1;
-        need(lanes[group % p.lanes].at(group / p.lanes * chunk + within) == raw.at(pos));
+        need(lanes[group % p.lanes].at(group / p.lanes * chunk + within) ==
+             raw.at(pos));
       }
       need(checkedSwap(lanes, k, true, false, 1).first() == raw);
       auto reversed = checkedSwap({raw}, k, false, true, 1);
       std::reverse(lanes.begin(), lanes.end());
-      need(reversed == lanes && checkedSwap(reversed, k, true, true, 1).first() == raw);
+      need(reversed == lanes &&
+           checkedSwap(reversed, k, true, true, 1).first() == raw);
     }
   }
-  for (auto pair : QList<QPair<QString, int>>{{"oddeven", 0}, {"ROM_LOAD16_SWAP", 2}}) {
+  for (auto pair :
+       QList<QPair<QString, int>>{{"oddeven", 0}, {"ROM_LOAD16_SWAP", 2}}) {
     QFile alias(":/bswap/" + pair.first + ".txt");
     need(alias.open(QIODevice::ReadOnly));
-    need(alias.readAll().simplified() == presets[pair.second].setting().simplified());
+    need(alias.readAll().simplified() ==
+         presets[pair.second].setting().simplified());
   }
   need(checkedSwap({"1234", "2 0 0 1 1"}, presets.size(), false, false, 1) ==
        Parts({"13", "24"}));
@@ -107,7 +114,8 @@ int Workbench::smoke() {
   need(rejectedNibble);
   nib.op = 35;
   auto flipped = nib.run({bytes});
-  need(uchar(flipped.first().at(0xab)) == 0xba && nib.run(flipped).first() == bytes);
+  need(uchar(flipped.first().at(0xab)) == 0xba &&
+       nib.run(flipped).first() == bytes);
   w.show();
   for (int l = 0; l < 4; l++) {
     language.setCurrentIndex(l);
@@ -150,8 +158,8 @@ int Workbench::smoke() {
   joined[8 * MB] = 91;
   Parts fragments;
   QStringList labels;
-  need(splitChips(nameJob, joined, db, 1, fragments, labels) && packP(fragments) == joined &&
-       labels.last() == "271-p3c.p3");
+  need(splitChips(nameJob, joined, db, 1, fragments, labels) &&
+       packP(fragments) == joined && labels.last() == "271-p3c.p3");
   tabs.setCurrentIndex(0);
   dirs[1].click();
   need(!layoutMode.isHidden());
@@ -166,7 +174,9 @@ int Workbench::smoke() {
     need(pages.count() == 4 && creditsHtml().contains("ScrapA") &&
          creditsHtml().contains("Shigeshigeru"));
     for (int k = 1; k < 4; k++)
-      need(!static_cast<QPlainTextEdit *>(pages.widget(k))->toPlainText().isEmpty());
+      need(!static_cast<QPlainTextEdit *>(pages.widget(k))
+                ->toPlainText()
+                .isEmpty());
   }
   for (int i = 2; i >= 0; i--) {
     style = i;
@@ -190,7 +200,8 @@ int Workbench::smoke() {
   auto txt = temp.filePath("log.txt");
   need(exportLog(txt) && !exportLog(txt));
   QFile logFile(txt);
-  need(logFile.open(QIODevice::ReadOnly) && logFile.readAll() == log.toPlainText().toUtf8());
+  need(logFile.open(QIODevice::ReadOnly) &&
+       logFile.readAll() == log.toPlainText().toUtf8());
   log.clear();
   for (int id : {251, 254, 255}) {
     auto rule = ruleFor(db, id);
@@ -201,9 +212,11 @@ int Workbench::smoke() {
     need(m1(x.data, rule.key, false) == rule.key);
     need(!validateRom(rule, 5, {x}).isEmpty());
   }
-  need(!validateRom(ruleFor(db, 269), 4, {Item{"269-s.bin", B(524288, 0), {}, {}, {}}})
+  need(!validateRom(ruleFor(db, 269), 4,
+                    {Item{"269-s.bin", B(524288, 0), {}, {}, {}}})
             .isEmpty());
-  need(!validateRom(ruleFor(db, 269), 2, {Item{"269-c.bin", B(8 * MB, 0), {}, {}, {}}})
+  need(!validateRom(ruleFor(db, 269), 2,
+                    {Item{"269-c.bin", B(8 * MB, 0), {}, {}, {}}})
             .isEmpty());
   for (int mode = 0; mode < 3; ++mode) {
     for (B prefix : {B(), B::fromHex("ff007e")}) {
@@ -216,7 +229,8 @@ int Workbench::smoke() {
       if (mode < 2)
         need(suffix == B(suffix.size(), mode ? char(0xff) : 0));
       else
-        need(suffix != B(suffix.size(), 0) && suffix != B(suffix.size(), char(0xff)));
+        need(suffix != B(suffix.size(), 0) &&
+             suffix != B(suffix.size(), char(0xff)));
     }
   }
   bool rejected = false;
@@ -257,5 +271,45 @@ int Workbench::smoke() {
   }
   w.show();
   app.processEvents();
+  QTemporaryDir auditDir;
+  need(auditDir.isValid());
+  QByteArray dat = R"(<datafile>
+<machine name="audit-fixture" romof="neogeo">
+<rom name="game.bin" size="3" crc="352441c2"/>
+</machine>
+<machine name="neogeo">
+<rom name="bios.bin" size="4" crc="12345678"/>
+</machine>
+</datafile>)";
+  QBuffer datInput(&dat);
+  need(datInput.open(QIODevice::ReadOnly));
+  need(audit::save(auditDir.filePath("nrt-audit-2.cache"),
+                   audit::parse(datInput, {})));
+  bool auditShown = false;
+  QTimer::singleShot(0, &w, [&] {
+    if (auto dialog = qobject_cast<QDialog *>(app.activeModalWidget())) {
+      auto table = dialog->findChild<QTableWidget *>();
+      auto src = dialog->findChild<QComboBox *>("auditSource");
+      auto setBox = dialog->findChild<QComboBox *>("auditSet");
+      auto expand = dialog->findChild<QCheckBox *>();
+      if (table && src && setBox && expand && src->count() == 3) {
+        src->setCurrentIndex(src->findData(3));
+        const bool unregistered = setBox->count() == 0 && table->rowCount() == 0;
+        src->setCurrentIndex(src->findData(2));
+        setBox->setCurrentText("audit-fixture");
+        const auto rows = table->rowCount();
+        const bool fixtureShown =
+            setBox->currentText() == "audit-fixture" && !expand->isHidden();
+        expand->setChecked(true);
+        const bool biosShown = table->rowCount() == rows + 1;
+        expand->setChecked(false);
+        setBox->setCurrentText("neogeo");
+        auditShown = unregistered && fixtureShown && biosShown && expand->isHidden();
+      }
+      dialog->reject();
+    }
+  });
+  showAudit(auditDir.path());
+  need(auditShown);
   return 0;
 }

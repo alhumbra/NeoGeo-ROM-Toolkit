@@ -40,10 +40,11 @@ private:
   bool eligible(const QJsonObject &row) const { return catalog.eligible(row); }
   Window w;
   QSettings cfg{app.applicationDirPath() + "/NRT.ini", QSettings::IniFormat};
-  QLabel brand{" NRT "}, title{"NeoGeo ROM Toolkit"}, version{"  0.7.4   ALPHA"};
+  QLabel brand{" NRT "}, title{"NeoGeo ROM Toolkit"}, version{"  0.8.0   ALPHA"};
   QComboBox language;
   QLabel engineCredit{"Neo-CMC v3.3  ·  Original engine by ScrapA"};
-  QPushButton settings, about;
+  QPushButton settings, about, auditButton;
+  void showAudit(const QString &cacheDir = {});
   QTabBar tabs;
   QPushButton add, folder, clear, up{"↑"}, down{"↓"}, hash{"CRC / SHA-1"};
   InputTable table{0, 8};

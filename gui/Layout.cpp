@@ -14,7 +14,7 @@ void Workbench::showCapacity() { capacity.setText(capacityText(n.value()) + "   
 
 void Workbench::buildLayout() {
   w.setAcceptDrops(true);
-  w.setWindowTitle("NeoGeo ROM Toolkit   /   0.7.4 Alpha");
+  w.setWindowTitle("NeoGeo ROM Toolkit   /   0.8.0 Alpha");
   w.resize(1120, 800);
   w.setMinimumSize(960, 720);
   if (!app.arguments().contains("--smoke"))
@@ -40,9 +40,17 @@ void Workbench::buildLayout() {
   top->addWidget(&version);
   top->addStretch();
   top->addWidget(&language);
+  top->addWidget(&auditButton);
+  QObject::connect(&auditButton,&QPushButton::clicked,[this]{showAudit();});
   top->addWidget(&settings);
   top->addWidget(&about);
-  QObject::connect(&about, &QPushButton::clicked, [&] { showCredits(&w); });
+  QObject::connect(&about, &QPushButton::clicked, [&] {
+#ifdef Q_OS_WIN
+    extern void playAboutKnock();
+    playAboutKnock();
+#endif
+    showCredits(&w);
+  });
   tabs.setObjectName("sections");
   tabs.setExpanding(false);
   tabs.setDrawBase(false);

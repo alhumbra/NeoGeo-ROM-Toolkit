@@ -89,7 +89,7 @@ jobs:
         run: |
           set -eo pipefail
           ctest --test-dir build -N | tee build/test-list.txt
-          for name in roundtrip interface; do
+          for name in roundtrip interface core_checks audit_checks; do
             grep -Eq "Test +#[0-9]+: +${name}[[:space:]]*$" build/test-list.txt
           done
           ctest --test-dir build --no-tests=error --output-on-failure --timeout 600

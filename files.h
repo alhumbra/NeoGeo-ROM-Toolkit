@@ -12,6 +12,12 @@ inline bool safeLeaf(const QString &name) {
       QRegularExpression::CaseInsensitiveOption);
   return pattern.match(name).hasMatch() && !reserved.match(name).hasMatch();
 }
+inline bool safeArchiveLeaf(const QString& name){
+ if(safeLeaf(name))return true;
+ if(name.size()>161||!safeLeaf(name.section('.',0,0)))return false;
+ static const QRegularExpression multi(R"(\A[A-Za-z0-9_-]{1,128}(?:[.][A-Za-z0-9_-]{1,32}){2,}\z)");
+ return multi.match(name).hasMatch();
+}
 struct Item {
   QString name;
   B data;
