@@ -59,9 +59,9 @@ def generate():
     for name in sorted(set(lock['sources'].values())):
         require(sha(cache / name) == lock['files'][name], name)
         shutil.copyfile(cache / name, deps / name)
-    icu = here / 'ICU-78.3-LICENSE.txt'
-    require(sha(icu) == 'e55522d81edc687a341a4411e0776e54ca654e90147f354a90458aaced4116af', icu)
-    (lic / 'icu').mkdir()
+    icu = here / 'ICU-79.1-LICENSE.txt'
+    require(sha(icu) == 'e09827667e0bb3c808b2a463548ba814a5e6249b67353234d70c8dfc2bcc417d', icu)
+    (lic / 'icu').mkdir(exist_ok=True)
     shutil.copyfile(icu, lic / 'icu/LICENSE')
     qt_notices(lic / 'qt-notices')
     for name in ('COPYING', 'BSD.txt', 'NOTICE.txt', 'README.txt', 'README.md',

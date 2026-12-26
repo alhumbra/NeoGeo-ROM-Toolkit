@@ -1,4 +1,4 @@
-"""Build-time packaging on MSYS2 MinGW64. No Python needed at runtime."""
+"""Build-time packaging on MSYS2 MinGW-w64. No Python needed at runtime."""
 import re, shutil, subprocess, sys
 from pathlib import Path
 root = Path(shutil.which("g++.exe")).parent.parent

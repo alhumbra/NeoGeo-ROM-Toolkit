@@ -2,228 +2,247 @@
   "dlls": {
     "Qt6Core.dll": [
       "qt6-base",
-      "6.12.0-1",
-      "987236967e92a747cc224cfa476bf199690749923049045b3efee66795b3014f"
+      "6.12.1-3",
+      "1b508cdd553b33d04dea34cc799c4c824cb0b667157d198400266c5f6ca60fc9"
     ],
     "Qt6Gui.dll": [
       "qt6-base",
-      "6.12.0-1",
-      "ed8ea08faf4a320dcba438b185fba0c579687f68596c093d956e8749184dd2c2"
+      "6.12.1-3",
+      "0f6fd5764ecc0d29771878e886eeee06906f2b5678a8d380e8e76d4e45db9817"
     ],
     "Qt6Widgets.dll": [
       "qt6-base",
-      "6.12.0-1",
-      "93f7e65bc12d7a87f2f0bde6ca1f2ff50e03761d322fd7576f9eedb25fa00979"
+      "6.12.1-3",
+      "0d36aa9f0a1c1cc64e688e786e75980479399483829d47a037ab2515da732edf"
     ],
     "libb2-1.dll": [
       "libb2",
       "0.98.1-3",
-      "77bab532b5421d6cdddb96c3ae9a4bde144eb481ccaf243336c9f8c690a50987"
+      "01bbf64090367d511f41d9fc8f34c557f61d4a227b7c9e47ce04052cbfdc3e7d"
     ],
     "libbrotlicommon.dll": [
       "brotli",
-      "1.2.1-1",
-      "121006fe45e8bd12b1929f86e1efb1dbd1c6291118f9a409693ce8c030f1cefb"
+      "1.2.1-2",
+      "6b8455686657435bdc1f254f90fe3b9bb49b89063cb91948e06482f989ed17a7"
     ],
     "libbrotlidec.dll": [
       "brotli",
-      "1.2.1-1",
-      "dab7d47981ee887865d1f82dcbcc8fc4c7a43942278bb27877e168909e10d346"
+      "1.2.1-2",
+      "ae012261a83bb52fc12fc661ac40f5daf87929e28267fe906228ce8bec1b9174"
     ],
     "libbz2-1.dll": [
       "bzip2",
       "1.0.8-4",
-      "a4fbb97c26662d2b8a80bf4597ed3effb69b12048b0cb1eef2c3f211e2e66673"
+      "1790bf6473c9d48db14c1f0ee8124142327556d281299ea2a72ee361118ee01a"
     ],
     "libdouble-conversion.dll": [
       "double-conversion",
       "3.4.0-1",
-      "925e994660fc9848e1a2c258952d0188043eaa82869ddbc98a54b3ea2a5fec9f"
+      "aecc5a09c4657a969be2969269029664898b3d1ac037b0795614d685a7ca6c1e"
     ],
     "libfreetype-6.dll": [
       "freetype",
       "2.15.0-1",
-      "9f62ad75bdc24573940f2e0b0db1848464ce02928926808885e3744fc5272add"
+      "19604dde573cbb8a13053fc231eee99b91cd972e0e9a3e1465f44ad6985e83ee"
     ],
     "libgcc_s_seh-1.dll": [
       "libgcc",
-      "16.2.0-6",
-      "661f70dc19fde8c25bb56387b807b7a9ab7e532cf58fa8aeee078256c19d8980"
+      "16.2.0-8",
+      "6938132242079abac4e52e1551f45b640b55d9e798c4a6e66bbb1fb53d3c63b2"
     ],
     "libglib-2.0-0.dll": [
       "glib2",
-      "2.90.1-1",
-      "84b15dc907fd1d3bb1cd799fc034d2edcbc3946c8c4acd6a8dd3ace381f9e568"
+      "2.90.3-1",
+      "9a085f591e979e1bf4d033db434d8b182a3bd392c519f1daa0971f8928e051cd"
     ],
     "libgraphite2.dll": [
       "graphite2",
       "1.3.15-1",
-      "063a9ad34a5ec87d038b4646660957395224ecf2cf707917256b7d251a7c5f57"
+      "93953e4744bcfce9a7bc439b956544bc213095cb1349c3602a58370f32b25c18"
     ],
     "libharfbuzz-0.dll": [
       "harfbuzz",
-      "14.6.0-1",
-      "cfbe14d84474dae2b379a746a5325dcc10b7ebfa077bf5a8e9ec0d761f673b22"
+      "15.2.0-3",
+      "e228d8fe0c5afe204032f2d9a3bb948893ce9734ac55c4255b73c428ceace7c5"
     ],
     "libiconv-2.dll": [
       "libiconv",
-      "1.19-1",
-      "7a282a854e01be726c6cccfe46f548c716aa45b3014818468253aaa4efbcd067"
+      "1.19.1-1",
+      "9824e9f78e76ad513e5ba0d697c60de2fb24a21c20922bc2f918c86998a08cab"
     ],
-    "libicudt78.dll": [
+    "libicudt79.dll": [
       "icu",
-      "78.3-4",
-      "60255653982986c9fb72ad1b10b8dc502e498d890e0218cb0a47bc5907aa4e43"
+      "79.1-1",
+      "e3dc22cd536a346e6c03397cfb9c4395aa333763a5fd8c064f18403239ff3815"
     ],
-    "libicuin78.dll": [
+    "libicuin79.dll": [
       "icu",
-      "78.3-4",
-      "c9bb34526709a81bfae231d4190f13adad0b4c63e345262f448aaa720291feec"
+      "79.1-1",
+      "c91bbf0a540a8d2755a0f05b769ef19373e17acc158f02f7b547564ab490491f"
     ],
-    "libicuuc78.dll": [
+    "libicuuc79.dll": [
       "icu",
-      "78.3-4",
-      "27edc25710faa3489cd9cbd6cbc64c305b69ce5dbb9e0a29273d85e9badddde9"
+      "79.1-1",
+      "8b1aaf0c06f4de064cde09b0b803167aa67c59174ce8cf366262ee19fd2ecfcb"
     ],
     "libintl-8.dll": [
       "gettext-runtime",
       "1.0-1",
-      "0537c3dd2378218508ebe3cc416d72a99ee2d24ae1c5525e23458f32544ef861"
+      "0e5a178731e6be6d115442a6ade3df7f03265cd1fc4338f8b6f86a8001cbf582"
     ],
     "libmd4c.dll": [
       "md4c",
       "0.6.0-1",
-      "faa0f49ca80bf344f8712c9d327cd380e6d05bfdbcf9c8dd0d0392b151ee5d06"
+      "9331ed00963781cea1059bbb7c6102b85cf714196f2e38ec4557a05daf1129b1"
     ],
     "libminizip-1.dll": [
       "minizip",
-      "1.3.2-3",
-      "cc0082020af803b4b328a3cf14a4b108b086d09a162f51d4465e6ca7caf16b94"
+      "1.4-3",
+      "1a017a46c6bd572d11157413e8473c692d06eb72adeb9e56d390930475775997"
     ],
     "libpcre2-16-0.dll": [
       "pcre2",
-      "10.49-1",
-      "510114569c1e7cdcccb9d9d502c69853f41d78785a6918cca35964cce7940a08"
+      "10.50-2",
+      "d13a1c04c4273b1e6eba0c8b71e73577ddfea95ef1925b8c9ccc9270d6b0e09d"
     ],
     "libpcre2-8-0.dll": [
       "pcre2",
-      "10.49-1",
-      "68a7cee2acc36d6a61d73f78825d17dfd32f8580f4bb1bc399134719518213d5"
+      "10.50-2",
+      "941418215175856c45d835207d5b87615a0b6ba1c356b521b4a25eb7b92c67a4"
     ],
     "libpng16-16.dll": [
       "libpng",
       "1.6.59-2",
-      "4a33007395f1d30881d0c185c120f1ecf05c8ebb520933068902ddc1f6c58506"
+      "28db7a8c6fcc579ce621729d27f1952324cd3a2b4e24da121611bb586346e732"
     ],
     "libstdc++-6.dll": [
       "libstdc++",
-      "16.2.0-6",
-      "b720a96289bcd6d9ec6f5f1f5612f1b1a523ce15d3ada20fe119791274cb512f"
+      "16.2.0-8",
+      "ab28bd6c341aac594ca00078c87079dee5134362297dc46c56b57793957736a6"
     ],
     "libwinpthread-1.dll": [
       "libwinpthread",
-      "14.0.0.r532.gdbbc8e99d-1",
-      "0d1826f8722691dd29c7492345b12812295341665dbcd451f5862b8c51cdb951"
+      "14.0.0.r777.g38da246f8-2",
+      "8aea76a1541fa76faf73b2c44eeb718dacd988d05c5c6970761a5c4ef94b776c"
+    ],
+    "libz-1.dll": [
+      "zlib",
+      "1.4-3",
+      "95cff90b9096e42749ba2b3394aa33d7d8ad49e02f467b8c4e741c6406bb291d"
     ],
     "libzstd.dll": [
       "zstd",
-      "1.5.7-2",
-      "b95c223a9548a9ecf51377c962e0bc8f0c51eb0c6f67a296dbc885996f0dd40d"
+      "1.6.0-1",
+      "c9385b280b42360556b7f343be97615f02ab247a13131fbc5010940da1ed5f42"
     ],
     "platforms/qoffscreen.dll": [
       "qt6-base",
-      "6.12.0-1",
-      "9d7ac183babf06e27f570fdf1224b51b6ef91618c557e43691390d8ba49acb14"
+      "6.12.1-3",
+      "b19e200b8fc0c4de214fea99e1067a5ddf5305e23d71bdd07caf53d23e16c648"
     ],
     "platforms/qwindows.dll": [
       "qt6-base",
-      "6.12.0-1",
-      "b1cab650819e13f13427215558b3bc714e05a628b78dcaa4c2565991952fb3de"
+      "6.12.1-3",
+      "1c68ae2eac4910d67322197a201ef3f01ea5f892edf95b7465bca6a74aacf384"
     ],
     "styles/qmodernwindowsstyle.dll": [
       "qt6-base",
-      "6.12.0-1",
-      "11ebee10937b6f135172dcbcd1e7f062c404763c5adb87aea871a5df3b1c370f"
+      "6.12.1-3",
+      "ea1f8da2b0098b3bad097a7b33dac4b8202c8f3a0895ffb8ed0ad4a5c8380d70"
     ],
     "zlib1.dll": [
       "zlib",
-      "1.3.2-3",
-      "a2efc7d0985a82364e79e0fdde3570f7ad66cb8cf5d60d54355a80c2504325fe"
+      "1.4-3",
+      "768ea55978163ba5bbdf311e7d8a4bb88c1c268109a969121a62897f10a40dfe"
     ]
   },
   "files": {
-    "mingw-w64-brotli-1.2.1-1.src.tar.zst": "3dfc69b88a111ef4809928e81d4cb650ea9c7ba5da4ebd1bf28d6effdeeb6bd6",
+    "mingw-w64-brotli-1.2.1-2.src.tar.zst": "44b8240951571f703c4429b4742374dc4eb389f94351cc223efa8edd56deb304",
     "mingw-w64-bzip2-1.0.8-4.src.tar.zst": "fd9360917314d1cbccb3cb15ed8450d1e56b8a9f733b606504aba52c52159e54",
     "mingw-w64-double-conversion-3.4.0-1.src.tar.zst": "340756c3955495ce9f8c56f929ba2549a4360187d3c50d0209386d8e650684ba",
     "mingw-w64-freetype-2.15.0-1.src.tar.zst": "2f09c60b72bd249642d055aa5a34edf2577392e592415f3f4730dd37990b47ad",
-    "mingw-w64-gcc-16.2.0-6.src.tar.zst": "a901d8afb78438abcff9ed020cd9aa9431db76de1992171c2454c3c07ad289e8",
+    "mingw-w64-gcc-16.2.0-8.src.tar.zst": "e259e3dcb45fa7bc91cc1012c4f1f3b3f39a7e30e7b6113bb3d332797b4557ec",
     "mingw-w64-gettext-1.0-1.src.tar.zst": "cca0d0c8f60353faccc5ad40405240014e4a7ccc8b1c6ca9f4626aef3097d26e",
-    "mingw-w64-glib2-2.90.1-1.src.tar.zst": "ac3bc00e4079e6b51dd0a1fb9ccc420fff033b4e9095e4487dbf6cf01312cee6",
+    "mingw-w64-glib2-2.90.3-1.src.tar.zst": "36e77695c1eae8ea6c507b4121004e040c1adc754f5965e3a051b6da84dd86b4",
     "mingw-w64-graphite2-1.3.15-1.src.tar.zst": "eb76ce274c68ea6bad0883144c21e44a803ec94fed9dc0f6584feb0a8415a1d6",
-    "mingw-w64-harfbuzz-14.6.0-1.src.tar.zst": "6c02c446b27412717a760eca77ac6ed997b294fdc390a5e5f46760ebda8a7c64",
-    "mingw-w64-icu-78.3-4.src.tar.zst": "9e24bccf1f6e00658114e0a61aa14ed6742e29983dba3da8058e6d2c42366f9f",
+    "mingw-w64-harfbuzz-15.2.0-3.src.tar.zst": "2b9f832b14ac4d5343b7bb10a8d5149e8c6f54af3b7c84dfbdab30852a7468c7",
+    "mingw-w64-icu-79.1-1.src.tar.zst": "1ebe5cc43635b10dedfa28e3516006e2c4be03647b9efb6c33e49a429c2bd9e3",
     "mingw-w64-libb2-0.98.1-3.src.tar.zst": "2069710882bfe0b70872b32c558af9895a37f742a11e0cb15f80dd7eedaf5717",
-    "mingw-w64-libiconv-1.19-1.src.tar.zst": "74428280c17094da5b702c29b2e1a0abae59556ea5dfdd65705cc8ccc1e000fb",
+    "mingw-w64-libiconv-1.19.1-1.src.tar.zst": "ed46bb1b524ad9bd9d843091bf7b18ab23e5cd21fef6de743c8c943bdc11dabe",
     "mingw-w64-libpng-1.6.59-2.src.tar.zst": "7f7c029d119427fe7b36be8a79228f831062bedadee1f49c9e0919fe6d7a459a",
     "mingw-w64-md4c-0.6.0-1.src.tar.zst": "41c2f40c409698f7e183628a86bafec5e4e657a50329f4f923fea20354e77fcf",
-    "mingw-w64-pcre2-10.49-1.src.tar.zst": "b02f0d5070b7d7f6db5c8ba9b009f28c1a07b9b52aaf7964dc0c8b098e4088d1",
-    "mingw-w64-qt6-base-6.12.0-1.src.tar.zst": "edc3e381720c46d626b2b2ae447984829694c511c00e3879bd49223b53d2700c",
-    "mingw-w64-winpthreads-14.0.0.r532.gdbbc8e99d-1.src.tar.zst": "79202508d71447ae6cb3dbd434d8045408b8ec7105e4018eb8dddff34be6ff5c",
-    "mingw-w64-x86_64-binutils-2.47-3-any.pkg.tar.zst": "827363748ce3320683319d860ee4fcfcdbb36baf66aac6dab0ec3822be2d4ff7",
-    "mingw-w64-x86_64-brotli-1.2.1-1-any.pkg.tar.zst": "3163fae24021624b49d3372a6a7fe05c0f3e01b301e65fcbcb3a95557019fb2d",
-    "mingw-w64-x86_64-bzip2-1.0.8-4-any.pkg.tar.zst": "123768f30ae14ba654a6feb70f8526146a331bc85f831a91a549ffb3f6cbffc7",
-    "mingw-w64-x86_64-crt-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst": "575c06a98a421cc97445e543ccc942fcd5f828fae18f56c5a5d4e9c3bc9a6a7f",
-    "mingw-w64-x86_64-double-conversion-3.4.0-1-any.pkg.tar.zst": "ae3a1df8920ecf4965e72419eb101f0a8807fb9b06d57326d6c5a4986fc5acc2",
-    "mingw-w64-x86_64-freetype-2.15.0-1-any.pkg.tar.zst": "426bd4e0e979118682be881ace475ef4d3ff1668084ac796350fb7e0504b82ef",
-    "mingw-w64-x86_64-gcc-16.2.0-6-any.pkg.tar.zst": "f9a78b7f257984bc8a2b62d5f93f1af45b03d4b84afaf2eafc7d90c9b8c4568e",
-    "mingw-w64-x86_64-gettext-runtime-1.0-1-any.pkg.tar.zst": "be68d7f260633284b910c588c6d82ee304a81c8817a686d2cd9df83f872c27af",
-    "mingw-w64-x86_64-glib2-2.90.1-1-any.pkg.tar.zst": "152ba3b2cfb35feebc0fcb690889b16a6f0c2b89ced52e65aea45d089f86d219",
-    "mingw-w64-x86_64-gmp-6.3.0-3-any.pkg.tar.zst": "5a179a5338dedb2cf75bb231fdafea22b3305699cfa041baccb75a7247370665",
-    "mingw-w64-x86_64-graphite2-1.3.15-1-any.pkg.tar.zst": "6ad20d6c16e559f7c4b06fe71248e1201c7edf494d04e5721ed7f9b3f7fd1f74",
-    "mingw-w64-x86_64-harfbuzz-14.6.0-1-any.pkg.tar.zst": "23a9b505159b3b9086ca918cc437c20e496d2f411aa25a050bd82b1070a079d1",
-    "mingw-w64-x86_64-headers-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst": "16a50c456cd3e05db746e32c2c26cd417292a69e469087de30aa52b4143873f8",
-    "mingw-w64-x86_64-icu-78.3-4-any.pkg.tar.zst": "8486a018aca2e56d1fcd2eed2069011f2e1da02e03af72b38916ee06cbe7203f",
-    "mingw-w64-x86_64-isl-0.28-1-any.pkg.tar.zst": "03ed191718a89edc46e783deed46b8fd20ec47a09fcdefb37c6c4169b6188b08",
-    "mingw-w64-x86_64-libb2-0.98.1-3-any.pkg.tar.zst": "3c898f08c5f19e25dc6d7e39aa36b6f323141f0e62c5c50f089cd3f89711854c",
-    "mingw-w64-x86_64-libgcc-16.2.0-6-any.pkg.tar.zst": "e0815432c4225892b0eef57055fe507fa0b9a036436f046605f6629696bd1b88",
-    "mingw-w64-x86_64-libiconv-1.19-1-any.pkg.tar.zst": "21e334d0911f25de75d3e18e0697648bcecfa9658256d600cad0827d719c2f35",
-    "mingw-w64-x86_64-libpng-1.6.59-2-any.pkg.tar.zst": "8cf4e17ed9f592d23a5d1f1f8875c6a8da42eaf7772a997908565e94131cfc20",
-    "mingw-w64-x86_64-libstdc++-16.2.0-6-any.pkg.tar.zst": "924b47e8c3e20b6448e29d3333acc638a4f4783c1c45230e09673532f9c4f198",
-    "mingw-w64-x86_64-libwinpthread-14.0.0.r532.gdbbc8e99d-1-any.pkg.tar.zst": "231511bb8a0e9be168930cec1ce55b2896b3120516cb9d452811dbd335a3c539",
-    "mingw-w64-x86_64-md4c-0.6.0-1-any.pkg.tar.zst": "9e0cf723b44d1143657b068b3d6078bf10acbf581d5d2fa07009ba4f4d8e35a1",
-    "mingw-w64-x86_64-minizip-1.3.2-3-any.pkg.tar.zst": "6eaf567fb8b3b03fe1a3507e3ef35aca91fd17e66796ee81b33c5cb6b822cd59",
-    "mingw-w64-x86_64-mpc-1.4.1-1-any.pkg.tar.zst": "ce024a90d59c8a591d2c88ef94a386c6367750bf9edc6a944e80815ec5d93344",
-    "mingw-w64-x86_64-mpfr-4.2.2-4-any.pkg.tar.zst": "53a417dde8892ab5df955a924d3e90ed8945b0103bd7ca672b0bef6b900ce78c",
-    "mingw-w64-x86_64-pcre2-10.49-1-any.pkg.tar.zst": "0abc5313085a0f9b4a77a1580d92b09761371cb3a1f31d01051a94a289fb9413",
-    "mingw-w64-x86_64-qt6-base-6.12.0-1-any.pkg.tar.zst": "4219d4c35cac15a7109e36897b201b5e45fda6fc619458116f0e0f08f48305e7",
-    "mingw-w64-x86_64-windows-default-manifest-20260815-1-any.pkg.tar.zst": "d2dd9a4f3a3362bc85ca273dff2b0f9868cfba7ba60151499b5935a049f00d74",
-    "mingw-w64-x86_64-winpthreads-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst": "59bbbc9e0bdf317a24471f635ca101beacacf906716bacc1743f3630d33c5c3b",
-    "mingw-w64-x86_64-zlib-1.3.2-3-any.pkg.tar.zst": "ffde6f4ed2d879477c93b37ff14c319baf480a2aeafc065edeceafba26b71e90",
-    "mingw-w64-x86_64-zstd-1.5.7-2-any.pkg.tar.zst": "1add6705b344664f6aca108c85f79ab5bdd9e1162662bb06a4cf40a34f6e0907",
-    "mingw-w64-zlib-1.3.2-3.src.tar.zst": "4b7839ab2826d3e3d27fe46150d2180a1f561f4d03c9e82aeb4b056180561f00",
-    "mingw-w64-zstd-1.5.7-2.src.tar.zst": "306797282df799e95d550e6d0bb4b0a7b848027b8e13893a24236e060837c217"
+    "mingw-w64-pcre2-10.50-2.src.tar.zst": "b0f7d8e35e348dae41eca74ac31b98cf68eac55393c594ed1cd812710d57d9cc",
+    "mingw-w64-qt6-base-6.12.1-3.src.tar.zst": "98212b2c7f5346bd762d9811d246d6822e395146f08ae9f1abeaed01da2af7e0",
+    "mingw-w64-ucrt-x86_64-binutils-2.47-5-any.pkg.tar.zst": "5a7d1127df76c2a06e37659cee57b18a3e4a59b2714e71469aa90049831a667d",
+    "mingw-w64-ucrt-x86_64-brotli-1.2.1-2-any.pkg.tar.zst": "bbb3902c8d814bb32e8dee71859ec8742f74ed94ef3e8d2da23518caf329e168",
+    "mingw-w64-ucrt-x86_64-bzip2-1.0.8-4-any.pkg.tar.zst": "f03a2174034ddd2d96cecd34f617c5f8e2ef86c812b8d2bb3b8875257f2c8bfa",
+    "mingw-w64-ucrt-x86_64-ca-certificates-20261123-2-any.pkg.tar.zst": "115709532a5db44918bba5c9d02fe12773963d7a9ec86051c3b34f1e2cd3ec74",
+    "mingw-w64-ucrt-x86_64-cc-libs-16.2.0-8-any.pkg.tar.zst": "6c8823be8eb5631d68eeb38d7101942a5dfef5822dd2b1c92116f75c4bd08727",
+    "mingw-w64-ucrt-x86_64-crt-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst": "70e07cad0db01e5f2d8a84a8c30df1704a7e9e470af3eb887d08cdb6648ef8a5",
+    "mingw-w64-ucrt-x86_64-dbus-1.16.6-1-any.pkg.tar.zst": "c5b05f99caa6c939b8fcb00d54adf23520adb45bf9268a8e3dfab52c53f7ec3d",
+    "mingw-w64-ucrt-x86_64-double-conversion-3.4.0-1-any.pkg.tar.zst": "b3abc4326bc695fe97cf29389513badf65a1ac3dc2841c71a1340edd483af17c",
+    "mingw-w64-ucrt-x86_64-freetype-2.15.0-1-any.pkg.tar.zst": "a9a691f71d1a553099c54ca666e611abfb2b4ff08dae24f2a5af72e22a7e5feb",
+    "mingw-w64-ucrt-x86_64-gcc-16.2.0-8-any.pkg.tar.zst": "b2c6512797a4c1f359c9aef077225b9584f2db0bc481e0c86e8df830bbf3e77f",
+    "mingw-w64-ucrt-x86_64-gettext-runtime-1.0-1-any.pkg.tar.zst": "ba693dda4ac375af76ce481ff3a6e7481286546cc7dc6d56c7021dae34084157",
+    "mingw-w64-ucrt-x86_64-glib2-2.90.3-1-any.pkg.tar.zst": "4ac92b7196ad96467ce4606133bcc116dc22de52035bba3f1979ed9780105701",
+    "mingw-w64-ucrt-x86_64-gmp-6.3.0-3-any.pkg.tar.zst": "c9b9a57e997e450ce420adc8878aac8a5625b918f40eba399a38b0d2cbc5aa91",
+    "mingw-w64-ucrt-x86_64-graphite2-1.3.15-1-any.pkg.tar.zst": "34ca1f88bff10ef182a6b1c8e5622d5029f13b05748e361af13b552b422ea849",
+    "mingw-w64-ucrt-x86_64-harfbuzz-15.2.0-3-any.pkg.tar.zst": "0d6a8f5154759e8f16c2ab7ec1b45905459d12a73a14db3ccdf23e21b4a7117f",
+    "mingw-w64-ucrt-x86_64-headers-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst": "b4e4ac07e2985c7e9e8c2a2f012ab01bc868f2e7bf8e981d9fe24fffd2283468",
+    "mingw-w64-ucrt-x86_64-icu-79.1-1-any.pkg.tar.zst": "cad5bd462c47590c20431d6d4925ea1b4708be4f9fa491bafd91dbf927ca12f4",
+    "mingw-w64-ucrt-x86_64-isl-0.28-1-any.pkg.tar.zst": "8594e01a253d5a72646c586cf5a1626c1b1c2be7c30060fe67abd9bebe3fe223",
+    "mingw-w64-ucrt-x86_64-libb2-0.98.1-3-any.pkg.tar.zst": "dfb554635119d3c46adb00c9d0c589bb38d1cb0781b10ecf31de07ce388bd0c0",
+    "mingw-w64-ucrt-x86_64-libffi-3.8.3-1-any.pkg.tar.zst": "b34142533d04a900377450afd19f634a520cb2bd22d44ab42bdd6de4c35191f5",
+    "mingw-w64-ucrt-x86_64-libgcc-16.2.0-8-any.pkg.tar.zst": "433e7e569d38ceae215c996aa60ed3c0a554c83e021799d942895ab2bf47f517",
+    "mingw-w64-ucrt-x86_64-libiconv-1.19.1-1-any.pkg.tar.zst": "8a45dc317a285a036bddd79e01505d67b79e44ff49fc3f6e7177a5ea98d098cf",
+    "mingw-w64-ucrt-x86_64-libjpeg-turbo-3.2.2-1-any.pkg.tar.zst": "9506260ab33fe5dcee87ae6832d8308f5978863ca968a2fdc6f8c5ceec434953",
+    "mingw-w64-ucrt-x86_64-libpng-1.6.59-2-any.pkg.tar.zst": "6cc296f5029220e1a226c4bc50294212b20ab8fcabeb00b5a002667f4a882edc",
+    "mingw-w64-ucrt-x86_64-libstdc++-16.2.0-8-any.pkg.tar.zst": "6da2ca3989e0f9c35ba9e7caad102a4d616d579985c68dd0f03169c950a524af",
+    "mingw-w64-ucrt-x86_64-libtasn1-4.21.0-2-any.pkg.tar.zst": "3aebc3458de49f6c8bc22aabcc9f8eddec643d8d01bd56f683aa1074b0998f6f",
+    "mingw-w64-ucrt-x86_64-libwinpthread-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst": "521ff237e112e56378d0a29457e88dabdccc1d8d1718d26cd813ab22e25ea875",
+    "mingw-w64-ucrt-x86_64-md4c-0.6.0-1-any.pkg.tar.zst": "a8e5aa7b84ba26047dad56301e821fb4efbed4ced9fce83cd86377a175172476",
+    "mingw-w64-ucrt-x86_64-minizip-1.4-3-any.pkg.tar.zst": "bf0b1810b6d1a763ba049f15b4b9196f02399f2b5a22605c7c8bf1657a0c7739",
+    "mingw-w64-ucrt-x86_64-mpc-1.4.1-1-any.pkg.tar.zst": "f06556e811c711ce91609484e31d358e4f495811ba29813bf2284a3b236d82ce",
+    "mingw-w64-ucrt-x86_64-mpfr-4.2.2-5-any.pkg.tar.zst": "54a8730cade5b615ad4c8dd8eb7eb3e064d69ad830b047f6b31c5e8c7d7b30ff",
+    "mingw-w64-ucrt-x86_64-openssl-4.1.1-3-any.pkg.tar.zst": "1359ca71bb15cabd8104a0421eaf88af72e3fbaec56c8789fcb28678908e9a12",
+    "mingw-w64-ucrt-x86_64-p11-kit-0.26.6-1-any.pkg.tar.zst": "837ec9421987bc663bcac1bdc6bb4d3250e1449bc5cc406cdb769d2a89d6df6f",
+    "mingw-w64-ucrt-x86_64-pcre2-10.50-2-any.pkg.tar.zst": "27d024ddb232d43f899f7f0e858a27606d4948b97b206d9cd1046b0bffc3e9c2",
+    "mingw-w64-ucrt-x86_64-qt6-base-6.12.1-3-any.pkg.tar.zst": "78eef8bc53a20ef17911e64dc968558acbf6c9eb7c5d8f6e2b618cf39e08940f",
+    "mingw-w64-ucrt-x86_64-sqlite-3.55.0-1-any.pkg.tar.zst": "ac1a654ae3960c515bde4d9c474422847436dd13f09710e521bffb39bae27423",
+    "mingw-w64-ucrt-x86_64-tcl-8.6.18-1-any.pkg.tar.zst": "0c3a50ea5be8c5190e58a1fdc46c09f8113ad1b855745875646b7a78a02215df",
+    "mingw-w64-ucrt-x86_64-tzdata-2026f-1-any.pkg.tar.zst": "dd8af2f770b3241d8c299343c12cd4d7e3b94c47195608158d28788a01575323",
+    "mingw-w64-ucrt-x86_64-vulkan-headers-1~1.4.370.0-1-any.pkg.tar.zst": "898f750600b76e0315f2a99440c1e2c92fa968635031b371ce29fbe76d64a5d3",
+    "mingw-w64-ucrt-x86_64-vulkan-loader-1~1.4.370.0-1-any.pkg.tar.zst": "da83d84bfc81bc2399eb5e0b7f3db3a83a713f6cd079738dd2e2c3d14a771393",
+    "mingw-w64-ucrt-x86_64-windows-default-manifest-20260815-1-any.pkg.tar.zst": "b39039f754a600cc0dec49df7d675a59a3cb2b63691d91b4ae60735ee7075eca",
+    "mingw-w64-ucrt-x86_64-wineditline-2.208-1-any.pkg.tar.zst": "b07b34de1669e16cfd6743691914f5a66ad4013500bbf0e4c7a7644046ae7b1c",
+    "mingw-w64-ucrt-x86_64-winpthreads-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst": "69f8c86b48ef19de90537423be321ce315bb0342213532b448330a48d1408f79",
+    "mingw-w64-ucrt-x86_64-zlib-1.4-3-any.pkg.tar.zst": "6fdf77245cf360cb487e5494178092fc6108fdc6271f8c058af84cf679be9356",
+    "mingw-w64-ucrt-x86_64-zstd-1.6.0-1-any.pkg.tar.zst": "d3595d9ea9f2f8dc40c497c7386a4a666479833d9b46cc3a4ea8b70cf524e0e5",
+    "mingw-w64-winpthreads-14.0.0.r777.g38da246f8-2.src.tar.zst": "7d9ae822487749732b49471da08490e239f3d690ff23faf6e18fe4faa5913c7a",
+    "mingw-w64-zlib-1.4-3.src.tar.zst": "eb1622b2b3d51f1f9e9ad763a681338730a2a2b8c1adafdd4f3a5bd5388dca65",
+    "mingw-w64-zstd-1.6.0-1.src.tar.zst": "cbb7c46ed61864321b58e272f7330d8c9926d19697d79398d24c91c05e8d459d"
   },
   "sources": {
-    "brotli": "mingw-w64-brotli-1.2.1-1.src.tar.zst",
+    "brotli": "mingw-w64-brotli-1.2.1-2.src.tar.zst",
     "bzip2": "mingw-w64-bzip2-1.0.8-4.src.tar.zst",
     "double-conversion": "mingw-w64-double-conversion-3.4.0-1.src.tar.zst",
     "freetype": "mingw-w64-freetype-2.15.0-1.src.tar.zst",
     "gettext-runtime": "mingw-w64-gettext-1.0-1.src.tar.zst",
-    "glib2": "mingw-w64-glib2-2.90.1-1.src.tar.zst",
+    "glib2": "mingw-w64-glib2-2.90.3-1.src.tar.zst",
     "graphite2": "mingw-w64-graphite2-1.3.15-1.src.tar.zst",
-    "harfbuzz": "mingw-w64-harfbuzz-14.6.0-1.src.tar.zst",
-    "icu": "mingw-w64-icu-78.3-4.src.tar.zst",
+    "harfbuzz": "mingw-w64-harfbuzz-15.2.0-3.src.tar.zst",
+    "icu": "mingw-w64-icu-79.1-1.src.tar.zst",
     "libb2": "mingw-w64-libb2-0.98.1-3.src.tar.zst",
-    "libgcc": "mingw-w64-gcc-16.2.0-6.src.tar.zst",
-    "libiconv": "mingw-w64-libiconv-1.19-1.src.tar.zst",
+    "libgcc": "mingw-w64-gcc-16.2.0-8.src.tar.zst",
+    "libiconv": "mingw-w64-libiconv-1.19.1-1.src.tar.zst",
     "libpng": "mingw-w64-libpng-1.6.59-2.src.tar.zst",
-    "libstdc++": "mingw-w64-gcc-16.2.0-6.src.tar.zst",
-    "libwinpthread": "mingw-w64-winpthreads-14.0.0.r532.gdbbc8e99d-1.src.tar.zst",
+    "libstdc++": "mingw-w64-gcc-16.2.0-8.src.tar.zst",
+    "libwinpthread": "mingw-w64-winpthreads-14.0.0.r777.g38da246f8-2.src.tar.zst",
     "md4c": "mingw-w64-md4c-0.6.0-1.src.tar.zst",
-    "minizip": "mingw-w64-zlib-1.3.2-3.src.tar.zst",
-    "pcre2": "mingw-w64-pcre2-10.49-1.src.tar.zst",
-    "qt6-base": "mingw-w64-qt6-base-6.12.0-1.src.tar.zst",
-    "zlib": "mingw-w64-zlib-1.3.2-3.src.tar.zst",
-    "zstd": "mingw-w64-zstd-1.5.7-2.src.tar.zst"
+    "minizip": "mingw-w64-zlib-1.4-3.src.tar.zst",
+    "pcre2": "mingw-w64-pcre2-10.50-2.src.tar.zst",
+    "qt6-base": "mingw-w64-qt6-base-6.12.1-3.src.tar.zst",
+    "zlib": "mingw-w64-zlib-1.4-3.src.tar.zst",
+    "zstd": "mingw-w64-zstd-1.6.0-1.src.tar.zst"
   }
 }

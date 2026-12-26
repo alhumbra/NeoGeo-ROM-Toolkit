@@ -16,7 +16,7 @@ root = here.parents[1]
 lock = json.loads((here / 'lock.json').read_text())
 out = Path(sys.argv[1]).resolve()
 cache = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else out / 'cache'
-prefix = out / 'mingw64'
+prefix = out / 'ucrt64'
 build = out / 'b'
 package = out / 'NRT'
 dist = out / 'candidate'
@@ -35,7 +35,7 @@ def require(ok, msg):
 
 def fetch(name):
     p = cache / name
-    folder = 'sources' if '.src.' in name else 'mingw64'
+    folder = 'sources' if '.src.' in name else 'ucrt64'
     if not p.exists():
         url = f'https://repo.msys2.org/mingw/{folder}/{name}'
         tmp = p.with_suffix('.part')
@@ -51,7 +51,7 @@ def unpack(name):
             tarfile.open(fileobj=z, mode='r|') as tar:
         links = []
         for a in tar:
-            if not a.name.startswith('mingw64/'):
+            if not a.name.startswith('ucrt64/'):
                 continue
             if a.isfile():
                 tar.extract(a, out, filter='data')
