@@ -183,13 +183,13 @@ void Workbench::showAudit(const QString &cacheDir) {
         }))
       QMessageBox::warning(
           &d, import.text(),
-          tr4("Check DAT format, NeoGeo entries and write access. Previous "
-              "data "
-              "retained.|"
-              "DAT形式・NEOGEO登録・書込権限を確認してください。以前の登録は維"
-              "持しました。|请检查格式、NEOGEO "
-              "条目和写入权限。保留原数据。|請檢查格式、NEOGEO "
-              "條目和寫入權限。保留原資料。"));
+          tr4("Check DAT format, encoding (XML: UTF-8 or US-ASCII), "
+              "NeoGeo entries and write access. Previous data retained.|"
+              "DAT形式・文字コード（XMLはUTF-8またはUS-ASCII）・NEOGEO登録・"
+              "書込権限を確認してください。以前の登録は維持しました。|"
+              "请检查格式、编码（XML：UTF-8或US-ASCII）、NEOGEO条目和写入权限。"
+              "保留原数据。|請檢查格式、編碼（XML：UTF-8或US-ASCII）、NEOGEO條目和"
+              "寫入權限。保留原資料。"));
     refresh();
   });
   QObject::connect(&remove, &QPushButton::clicked, &d, [&] {

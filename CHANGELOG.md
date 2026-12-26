@@ -11,6 +11,7 @@
 
 - ROM監査画面と照合済みファイルのリネームZIP出力を追加。SHA-1一致とCRC・容量一致を区別。
 - NEOGEO用の外部DAT登録に対応。XML、ClrMamePro、WinKawaks RomCenter 2.00を対象とし、必須情報がない不足は警告扱い。
+- XML DATの文字コードをUTF-8・US-ASCIIに制限し、Qtに渡す実データを検証。ClrMameProはUTF-8と従来のLatin-1、RomCenterは旧0xACとUTF-8区切りに対応。異常な宣言・区切り・列数を検出し、既存登録を保護。
 
 - 起動、画面、変換、設定、テストを分離。ファイル保存とエラー処理の共通部分を整理。
 - 4言語の文言を集約し、コア単体のテストと ARCHITECTURE.md を追加。

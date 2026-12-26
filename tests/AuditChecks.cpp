@@ -100,6 +100,108 @@ int main(int argc, char **argv) {
         QByteArray("[GAMES]\n|demo|Demo|demo|Demo|a.bin|352441c2|3|neogeo||\n")
             .replace('|', char(0xac)));
     need(rc == cmp);
+    // XML declaration is restricted before Qt receives any bytes.
+    const auto bom = QByteArray::fromHex("efbbbf");
+    const auto utfDecl = QByteArray("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+    need(decode(utfDecl + xml) == db);
+    need(decode(bom + utfDecl + xml) == db);
+    need(decode("<?xml version='1.0' encoding='us-ascii'?>" + xml) == db);
+    need(decode("<?xml version=\"1.0\"?>" + xml) == db);
+    const auto unicodeName = QString::fromUtf8(u8"日本語€.bin");
+    auto unicodeXml = xml;
+    unicodeXml.replace("new.bin", unicodeName.toUtf8());
+    need(decode(utfDecl + unicodeXml)["parent"].first().toObject()["name"] ==
+         unicodeName);
+    const auto reject = [&](const QByteArray &bytes) {
+      need(!tryOperation([&] { decode(bytes); }));
+    };
+    for (const auto &enc : {"x11-compound-text", "COMPOUND_TEXT", "UTF-16",
+                            "ISO-8859-1", "Shift_JIS", "UTF-7", "UTF8"}) {
+      auto decl = "<?xml version=\"1.0\" encoding=\"" + QByteArray(enc) + "\"?>";
+      reject(decl + xml);
+      reject(bom + decl + xml);
+    }
+    reject(" \n" + QByteArray("<?xml version=\"1.0\" encoding=\"UTF-8\"?>") + xml);
+    reject("<?xml version=\"1.0\" encoding=\"UTF-8\" encoding=\"US-ASCII\"?>" + xml);
+    reject("<?xml version='1.0' encoding='US-ASCII'?>" + unicodeXml);
+    reject(QByteArray::fromHex("fffe") + xml);
+    reject(QByteArray::fromHex("0000feff") + xml);
+    for (const auto &bad : {"c0af", "eda080", "f4908080", "e282", "ff", "00"}) {
+      auto badXml = unicodeXml;
+      badXml.replace(unicodeName.toUtf8(), QByteArray::fromHex(bad));
+      reject(utfDecl + badXml);
+    }
+    // Split a valid multi-byte code point across the 4096-byte gate boundary.
+    auto padded = QByteArray("<!--") + QByteArray(4091, 'a') +
+                  QString::fromUtf8(u8"€").toUtf8() + "-->" + xml;
+    need(decode(padded) == db);
+    auto late = QByteArray("<!--") + QByteArray(4090, 'a') +
+                "<?xml version='1.0' encoding='x11-compound-text'?>" + "-->" + xml;
+    reject(late);
+    reject("<?xml " + QByteArray(4096, ' ') +
+           "version='1.0' encoding='UTF-8'?>" + xml);
+    auto malformedTail = padded;
+    malformedTail.append(char(0xe2));
+    reject(malformedTail);
+    auto truncated = padded;
+    truncated.chop(1);
+    reject(truncated);
+    // UTF-8 CMP and unmarked Latin-1 CMP, plus the BOM policy.
+    auto cmpText = QByteArray("clrmamepro (\n)\ngame (\n name demo\n romof neogeo\n "
+                              "rom ( name \"a.bin\" size 3 crc 352441c2 )\n)\n");
+    auto cmpUtf = cmpText;
+    cmpUtf.replace("a.bin", unicodeName.toUtf8());
+    const auto cmpUtfDb = decode(cmpUtf);
+    need(cmpUtfDb["demo"].first().toObject()["name"] == unicodeName);
+    need(decode(bom + cmpUtf) == cmpUtfDb);
+    auto cmpLatin = cmpText;
+    cmpLatin.replace("a.bin", QByteArray("caf\xe9.bin"));
+    need(decode(cmpLatin)["demo"].first().toObject()["name"] ==
+         QString::fromLatin1("caf\xe9.bin"));
+    reject(bom + cmpLatin);
+    auto cmpNul = cmpText;
+    cmpNul.replace("a.bin", QByteArray("a\0.bin", 6));
+    reject(cmpNul);
+    // WinKawaks legacy delimiter AC and UTF-8 C2 AC. U+20AC includes
+    // byte AC in a multibyte character: splitting raw bytes would corrupt it.
+    auto rcText = QByteArray("[GAMES]\n|demo|Demo|demo|Demo|a.bin|352441c2|3|neogeo||\n");
+    auto rcU = rcText;
+    rcU.replace("a.bin", unicodeName.toUtf8());
+    rcU.replace("|", "\xc2\xac");
+    need(decode(rcU) == cmpUtfDb);
+    need(decode(bom + rcU) == cmpUtfDb);
+    auto rcL = rcText;
+    rcL.replace("a.bin", QByteArray("caf\xe9.bin"));
+    rcL.replace('|', char(0xac));
+    need(decode(rcL) == decode(cmpLatin));
+    reject(bom + rcL);
+    auto legacy = rcText;
+    legacy.replace('|', char(0xac));
+    auto encoded = rcText;
+    encoded.replace("|", "\xc2\xac");
+    need(decode(legacy) == cmp && decode(encoded) == cmp);
+    reject(legacy + encoded.mid(8));
+    reject(encoded + legacy.mid(8));
+    auto mixed = encoded;
+    mixed.replace("\xc2\xac" "a.bin", "\xac" "a.bin");
+    reject(mixed);
+    mixed = legacy;
+    mixed.replace("\xac" "a.bin", "\xc2\xac" "a.bin");
+    reject(mixed);
+    auto foreign = rcU;
+    foreign.replace(unicodeName.toUtf8(), QByteArray::fromHex("e282"));
+    reject(foreign);
+    auto extraColumn = encoded;
+    extraColumn.replace("a.bin", "a\xc2\xac" "extra.bin");
+    reject(extraColumn);
+    auto missingColumn = legacy;
+    missingColumn.replace("\xac" "352441c2", "");
+    reject(missingColumn);
+    auto noTrailing = legacy;
+    noTrailing.chop(2);
+    reject(noTrailing);
+    reject(legacy + "broken row\n");
+
     auto bios = decode("resource (\n name neogeo\n rom ( name bios.bin size 3 "
                        "crc 352441c2 )\n)\n");
     need(bios.contains("neogeo"));

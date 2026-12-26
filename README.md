@@ -62,6 +62,8 @@ BIOSが不足していても警告後に続行できますが、不足分は出�
 
 監査画面でFBNeo、MAME、WinKawaksのDAT欄を選び、「DAT読込」から手元のNeo Geo用DATを登録します。監査用の識別DBとDATは付属しません。ファイルを読み込み、対象セットを選ぶと、SHA-1一致とCRC32・容量一致を区別して確認できます。「リネーム → ZIP」は一致したファイルを別のZIPに出力します。
 
+XML形式のDATはUTF-8（BOMあり・なし）またはUS-ASCIIに対応します。ClrMameProはUTF-8とBOMなしの従来のLatin-1、WinKawaks RomCenter 2.00は従来の区切りとUTF-8の区切りに対応します。同じRomCenterファイルで区切り方式を混在させないでください。
+
 ## バイナリツール
 
 「基本」「ROM」「配列」から処理を選びます。容量と開始位置は16進数で指定します。

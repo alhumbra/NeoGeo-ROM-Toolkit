@@ -1,6 +1,7 @@
 // NRT ROM audit. See NOTICE.txt.
 #include "Audit.h"
 #include "svczip.h"
+#include <cstring>
 namespace audit {
 using Obj = QJsonObject;
 static bool hex(const QString &h, int len) {
@@ -107,20 +108,161 @@ Catalog load(const QString &path) {
   }
   return normalize(db);
 }
+
+// Validate UTF-8 incrementally, including incomplete, overlong and surrogate
+// sequences. No named codec lookup is needed.
+struct Utf8Check {
+  int remaining = 0, low = 0x80, high = 0xbf;
+  bool feed(const QByteArray &bytes) {
+    for (unsigned char c : bytes) {
+      if (remaining) {
+        if (c < low || c > high)
+          return false;
+        --remaining;
+        low = 0x80;
+        high = 0xbf;
+      } else if (c < 0x80) {
+        continue;
+      } else if (c >= 0xc2 && c <= 0xdf) {
+        remaining = 1;
+      } else if (c >= 0xe0 && c <= 0xef) {
+        remaining = 2;
+        low = c == 0xe0 ? 0xa0 : 0x80;
+        high = c == 0xed ? 0x9f : 0xbf;
+      } else if (c >= 0xf0 && c <= 0xf4) {
+        remaining = 3;
+        low = c == 0xf0 ? 0x90 : 0x80;
+        high = c == 0xf4 ? 0x8f : 0xbf;
+      } else {
+        return false;
+      }
+    }
+    return true;
+  }
+};
+static bool textBytes(const QByteArray &bytes) {
+  for (unsigned char c : bytes)
+    if ((c < 0x20 && c != '\t' && c != '\r' && c != '\n') || c == 0x7f)
+      return false;
+  return true;
+}
+static bool textUtf8(QIODevice &f) {
+  need(f.seek(0));
+  Utf8Check check;
+  bool utf = true;
+  while (!f.atEnd()) {
+    auto chunk = f.read(65536);
+    need(!chunk.isEmpty() && textBytes(chunk));
+    if (utf)
+      utf = check.feed(chunk);
+  }
+  return utf && !check.remaining;
+}
+
+// Gate the bytes actually consumed by Qt, on BOTH parsing passes. XML DAT
+// uses only UTF-8 (optional BOM) or explicitly declared US-ASCII. Do not
+// allow a late/second XML declaration to select an ICU converter, even
+// when a reserved declaration token crosses a read boundary.
+class XmlDatInput final : public QIODevice {
+  QIODevice &source;
+  QByteArray pending, tail;
+  qsizetype offset = 0;
+  qint64 checked = 0, declaration = -1;
+  Utf8Check utf;
+  bool ascii = false, failed = false;
+
+  bool check(const QByteArray &bytes) {
+    if (!textBytes(bytes) || !utf.feed(bytes))
+      return false;
+    if (ascii)
+      for (unsigned char c : bytes)
+        if (c >= 0x80)
+          return false;
+    const auto joined = tail + bytes;
+    const auto lower = joined.toLower();
+    for (qsizetype pos = lower.indexOf("<?xml"); pos >= 0;
+         pos = lower.indexOf("<?xml", pos + 5))
+      if (checked - tail.size() + pos != declaration)
+        return false;
+    tail = joined.right(4);
+    checked += bytes.size();
+    return !source.atEnd() || !utf.remaining;
+  }
+
+public:
+  explicit XmlDatInput(QIODevice &f) : source(f) {
+    pending = source.read(4096);
+    need(!pending.isEmpty());
+    const qsizetype bom = pending.startsWith("\xef\xbb\xbf") ? 3 : 0;
+    need(pending.mid(bom).trimmed().startsWith('<'));
+    if (pending.mid(bom).startsWith("<?xml")) {
+      declaration = bom;
+      const auto end = pending.indexOf("?>", bom);
+      need(end >= 0);
+      static const QRegularExpression syntax(
+          R"xml(\A<\?xml[ \t\r\n]+version[ \t\r\n]*=[ \t\r\n]*(?:"1\.[01]"|'1\.[01]')(?:[ \t\r\n]+encoding[ \t\r\n]*=[ \t\r\n]*(?:"([A-Za-z][A-Za-z0-9._-]*)"|'([A-Za-z][A-Za-z0-9._-]*)'))?(?:[ \t\r\n]+standalone[ \t\r\n]*=[ \t\r\n]*(?:"(?:yes|no)"|'(?:yes|no)'))?[ \t\r\n]*\?>\z)xml");
+      auto match = syntax.match(QString::fromLatin1(pending.mid(bom, end + 2 - bom)));
+      need(match.hasMatch());
+      auto encoding = (match.captured(1) + match.captured(2)).toLower();
+      need(encoding.isEmpty() || encoding == "utf-8" || encoding == "us-ascii");
+      ascii = encoding == "us-ascii";
+    }
+    need(check(pending) && open(QIODevice::ReadOnly | QIODevice::Unbuffered));
+  }
+  bool ok() const { return !failed && !utf.remaining && source.atEnd(); }
+  bool isSequential() const override { return true; }
+  bool atEnd() const override {
+    return failed || (offset == pending.size() && source.atEnd());
+  }
+  qint64 bytesAvailable() const override {
+    return failed ? 0 : pending.size() - offset + source.bytesAvailable();
+  }
+protected:
+  qint64 readData(char *data, qint64 size) override {
+    if (failed)
+      return -1;
+    if (size <= 0)
+      return 0;
+    if (offset < pending.size()) {
+      const auto n = qMin<qint64>(size, pending.size() - offset);
+      std::memcpy(data, pending.constData() + offset, size_t(n));
+      offset += n;
+      return n;
+    }
+    auto bytes = source.read(qMin<qint64>(size, 65536));
+    if ((bytes.isEmpty() && !source.atEnd()) || !check(bytes)) {
+      failed = true;
+      setErrorString("Invalid DAT XML encoding");
+      return -1;
+    }
+    std::memcpy(data, bytes.constData(), size_t(bytes.size()));
+    return bytes.size();
+  }
+  qint64 writeData(const char *, qint64) override { return -1; }
+};
+
 // Two streaming passes retain only set relationships for non-NeoGeo machines.
 Catalog parse(QIODevice &f, const QSet<QString> &known) {
   need(f.size() > 0 && f.size() <= 1024LL * 1024 * 1024);
-  auto head = f.peek(4096).trimmed();
-  if (head.startsWith("\xef\xbb\xbf"))
-    head = head.mid(3).trimmed();
+  need(f.seek(0));
+  auto head = f.peek(4096);
+  const bool bom = head.startsWith("\xef\xbb\xbf");
+  if (bom)
+    head = head.mid(3);
+  head = head.trimmed();
   const bool xml = head.startsWith('<'), rc = head.startsWith('[');
+  bool utf = false;
+  if (!xml) {
+    utf = textUtf8(f);
+    need(!bom || utf);
+  }
   QHash<QString, QStringList> links;
   QSet<QString> neo = known;
   neo.unite({"neogeo", "svcpcb", "svcpcba", "ms5pcb"});
   Catalog db;
   int total = 0;
   for (int pass = 0; pass < 2; pass++) {
-    need(f.seek(0));
+    need(f.seek(!xml && bom ? 3 : 0));
     QString set;
     auto start = [&](QString name, QString parent, QString rom,
                      QString source) {
@@ -152,7 +294,8 @@ Catalog parse(QIODevice &f, const QSet<QString> &known) {
       db[set].append(r);
     };
     if (xml) {
-      QXmlStreamReader x(&f);
+      XmlDatInput input(f);
+      QXmlStreamReader x(&input);
       x.setEntityExpansionLimit(1024);
       while (!x.atEnd()) {
         auto token = x.readNext();
@@ -173,27 +316,53 @@ Catalog parse(QIODevice &f, const QSet<QString> &known) {
           add(a("name"), a("size"), a("crc"), a("sha1"), a("status"),
               a("optional"), a("merge"));
       }
-      need(!x.hasError());
+      need(!x.hasError() && input.ok());
     } else {
       static const QRegularExpression field(
           R"dat((\w+)\s+(?:"([^"]*)"|([^\s()]+)))dat");
       QString parent, rom;
-      bool inGame = false;
+      bool inGame = false, gamesSection = false;
+      int rcMode = 0; // 1: old byte delimiter; 2: UTF-8 delimiter
       while (!f.atEnd()) {
-        auto bytes = f.readLine(65537).trimmed();
-        need(bytes.size() < 65536);
+        const auto raw = f.readLine(65537);
+        need(!raw.isEmpty() && raw.size() < 65536 && textBytes(raw));
+        auto bytes = raw.trimmed();
         if (rc) {
-          if (bytes.startsWith("\xc2\xac"))
-            bytes.replace("\xc2\xac", "\xac");
-          if (!bytes.startsWith('\xac'))
+          if (bytes.isEmpty())
             continue;
-          auto cols = QString::fromLatin1(bytes).split(QChar(0xac));
-          need(cols.size() >= 10);
+          if (bytes.startsWith('[')) {
+            need(bytes.endsWith(']'));
+            gamesSection = bytes.toUpper() == "[GAMES]";
+            continue;
+          }
+          if (!gamesSection) {
+            need(!bytes.startsWith('\xac') && !bytes.startsWith("\xc2\xac"));
+            continue;
+          }
+          const int mode = bytes.startsWith("\xc2\xac") ? 2 :
+                           bytes.startsWith('\xac') ? 1 : 0;
+          need(mode && (!rcMode || mode == rcMode));
+          rcMode = mode;
+          // UTF-8 mode is strict for the entire file. Latin-1 cannot
+          // unambiguously encode a mixed UTF-8 delimiter.
+          need(mode == 2 ? utf : !bom && !bytes.contains("\xc2\xac"));
+          auto line = mode == 2 ? QString::fromUtf8(bytes) :
+                                  QString::fromLatin1(bytes);
+          auto cols = line.split(QChar(0xac));
+          bool validSize = false;
+          need(cols.size() == 11 && cols.first().isEmpty() &&
+               cols.last().isEmpty() && !cols[3].isEmpty() &&
+               !cols[5].isEmpty() && hex(cols[6].toLower(), 8) &&
+               cols[7].toInt(&validSize) > 0 && validSize);
           start(cols[3], cols[1], cols[8], {});
           add(cols[5], cols[7], cols[6], {}, {}, {}, cols[9]);
           continue;
         }
-        auto line = QString::fromLatin1(bytes);
+        if (utf) {
+          Utf8Check lineCheck;
+          need(lineCheck.feed(bytes) && !lineCheck.remaining);
+        }
+        auto line = utf ? QString::fromUtf8(bytes) : QString::fromLatin1(bytes);
         if (line.startsWith("game (") || line.startsWith("resource (") ||
             line.startsWith("machine (")) {
           inGame = true;
